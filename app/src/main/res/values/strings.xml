@@ -1,3 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+
 <resources>
     <string name="app_name">CoffeeMood</string>
+
+    <!-- Общие -->
+    <string name="slogan_line1">Твой кофе</string>
+    <string name="slogan_line2">Твое настроение</string>
+    <string name="price_format">%1$d ₽</string>
+    <string name="price_from_format">от %1$d ₽</string>
+    <string name="common_loading">Загрузка…</string>
+    <string name="common_no_internet">Нет подключения к интернету</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_empty">Здесь пока пусто</string>
+
+    <!-- Описания для иконок-кнопок (доступность) -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_search">Поиск</string>
+    <string name="cd_info">О приложении</string>
+    <string name="cd_edit">Редактировать</string>
+    <string name="cd_close">Закрыть</string>
+    <string name="cd_add">Добавить</string>
+    <string name="cd_minus">Убавить</string>
+    <string name="cd_show_password">Показать пароль</string>
+    <string name="cd_auth_cup">Чашка кофе</string>
+    <string name="cd_banner">Баннер</string>
+    <string name="cd_author_photo">Фото автора</string>
+
+    <!-- Нижняя навигация -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_promo">Акции</string>
+    <string name="nav_cart">Корзина</string>
+    <string name="nav_profile">Профиль</string>
+
+    <!-- Вход и регистрация -->
+    <string name="auth_title_login">Вход</string>
+    <string name="auth_title_register">Регистрация</string>
+    <string name="auth_switch_to_register">создать аккаунт</string>
+    <string name="auth_switch_to_login">войти</string>
+    <string name="auth_full_name">Полное имя</string>
+    <string name="auth_email">Электронная почта</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_forgot_password">Забыли пароль?</string>
+    <string name="auth_guest">Продолжить как гость</string>
+    <string name="auth_btn_login">Войти</string>
+    <string name="auth_btn_register">Зарегистрироваться</string>
+    <string name="error_empty_field">Заполните поле</string>
+    <string name="error_email_invalid">Некорректный адрес почты</string>
+    <string name="error_password_short">Пароль не короче 6 символов</string>
+
+    <!-- Главная -->
+    <string name="home_current_order">Ваш текущий заказ</string>
+    <string name="home_categories">Категории</string>
+    <string name="category_coffee">Кофе</string>
+    <string name="category_tea">Чай</string>
+    <string name="category_matcha">Матча</string>
+    <string name="category_dessert">Десерты</string>
+
+    <!-- Карточка товара -->
+    <string name="product_description_title">Описание</string>
+    <string name="product_milk_title">Молоко</string>
+    <string name="product_add_to_cart">Добавить в корзину</string>
+    <string name="product_added">Добавлено ✓</string>
+
+    <!-- Акции -->
+    <string name="promo_title">Акции</string>
+    <string name="promo_code_label">ПРОМОКОД</string>
+    <string name="promo_discount_format">-%1$d%%</string>
+
+    <!-- Корзина -->
+    <string name="cart_title">Корзина</string>
+    <string name="cart_choose_shop">Выберите кофейню</string>
+    <string name="cart_pickup_only">Только самовывоз</string>
+    <string name="cart_promo_title">Промокод</string>
+    <string name="cart_promo_hint">Введите промокод</string>
+    <string name="cart_apply">Применить</string>
+    <string name="cart_promo_applied">Промокод применён</string>
+    <string name="cart_promo_invalid">Такого промокода нет</string>
+    <string name="cart_total">Итого:</string>
+    <string name="cart_pay_on_pickup">Оплата только при получении</string>
+    <string name="cart_order">Заказать</string>
+    <string name="cart_empty">Корзина пуста</string>
+    <string name="cart_empty_hint">Добавьте что-нибудь вкусное из меню</string>
+    <string name="cart_size_format">Размер: %1$s</string>
+
+    <!-- Профиль -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_order_history">История заказов</string>
+    <string name="profile_about">О приложении</string>
+    <string name="profile_logout">Выйти</string>
+    <string name="profile_edit_title">Редактировать</string>
+    <string name="profile_save">Сохранить</string>
+
+    <!-- Заказы -->
+    <string name="orders_title">История заказов</string>
+    <string name="orders_empty">Заказов пока нет</string>
+    <string name="order_details_title">Детали заказа</string>
+    <string name="order_status_title">Статус заказа</string>
+    <string name="order_composition">Состав заказа</string>
+    <string name="order_repeat">Повторить заказ</string>
+    <string name="order_number_format">№%1$d</string>
+    <string name="order_quantity_format">%1$d шт.</string>
+    <string name="status_accepted">Принят</string>
+    <string name="status_cooking">Готовится</string>
+    <string name="status_ready">Готов</string>
+    <string name="status_issued">Выдан</string>
+
+    <!-- О приложении (экран автора) -->
+    <string name="about_title">О приложении</string>
+    <string name="about_author_name">Соломахина Евгения Александровна</string>
+    <!-- ЗАМЕНИ 4ХХ-ИС-23 на номер своей группы -->
+    <string name="about_project_text">Индивидуальный проект на тему «Меню кофейни» по дисциплине «МДК.01.03. Разработка мобильных приложений». Проект подготовил студент Соломахина Евгения Александровна группы 404-ИС-23. Руководитель проекта Кусков Федор Витальевич.</string>
+    <string name="about_version">Версия: 1.0</string>
+
+    <!-- Меню: название и описание каждого товара.-->
+    <string name="menu_espresso_name">Эспрессо</string>
+    <string name="menu_espresso_desc">Классический крепкий эспрессо.</string>
+    <string name="menu_americano_name">Американо</string>
+    <string name="menu_americano_desc">Эспрессо с горячей водой.</string>
+    <string name="menu_cappuccino_name">Капучино</string>
+    <string name="menu_cappuccino_desc">Эспрессо, молоко и плотная молочная пена.</string>
+    <string name="menu_latte_name">Латте</string>
+    <string name="menu_latte_desc">Нежный кофе с большим количеством молока.</string>
+    <string name="menu_flat_white_name">Флэт уайт</string>
+    <string name="menu_flat_white_desc">Двойной эспрессо с бархатистым молоком.</string>
+    <string name="menu_raf_name">Раф</string>
+    <string name="menu_raf_desc">Сливочный кофе с ванильным сахаром.</string>
+    <string name="menu_green_tea_name">Зелёный чай</string>
+    <string name="menu_green_tea_desc">Классический зелёный чай.</string>
+    <string name="menu_black_tea_name">Чёрный чай</string>
+    <string name="menu_black_tea_desc">Крепкий чёрный чай.</string>
+    <string name="menu_jasmine_tea_name">Жасминовый чай</string>
+    <string name="menu_jasmine_tea_desc">Зелёный чай с ароматом жасмина.</string>
+    <string name="menu_sea_buckthorn_name">Облепиховый чай</string>
+    <string name="menu_sea_buckthorn_desc">Согревающий чай с облепихой и мёдом.</string>
+    <string name="menu_matcha_latte_name">Матча-латте</string>
+    <string name="menu_matcha_latte_desc">Классический матча латте. В составе только зелёный чай и молоко на ваш выбор.</string>
+    <string name="menu_matcha_pistachio_name">Матча фисташка</string>
+    <string name="menu_matcha_pistachio_desc">Матча латте с фисташковой пастой.</string>
+    <string name="menu_cheesecake_name">Чизкейк</string>
+    <string name="menu_cheesecake_desc">Нежный сливочный чизкейк.</string>
+    <string name="menu_brownie_name">Брауни</string>
+    <string name="menu_brownie_desc">Шоколадное брауни с орехами.</string>
+    <string name="menu_croissant_name">Круассан</string>
+    <string name="menu_croissant_desc">Свежий масляный круассан.</string>
+    <string name="menu_muffin_name">Маффин</string>
+    <string name="menu_muffin_desc">Ванильный маффин с шоколадом.</string>
+    <string name="menu_milk_classic">Классическое молоко</string>
+    <string name="menu_milk_lactose_free">Безлактозное молоко</string>
 </resources>
