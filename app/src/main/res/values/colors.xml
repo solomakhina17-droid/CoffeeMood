@@ -1,5 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <resources>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+
+    <!-- Основной (текст, иконки, главные кнопки) -->
+    <color name="primary">#6B4937</color>
+    <!-- Фон экранов -->
+    <color name="background">#EDD2B4</color>
+    <!-- Карточки и панели -->
+    <color name="surface">#FAF1EB</color>
+    <!-- Нижняя панель навигации -->
+    <color name="surface_nav">#FBEADB</color>
+    <!-- Тонкие обводки -->
+    <color name="stroke">#EDD2B4</color>
+    <!-- Обводка карточки на экране «О приложении» и неактивные шаги статуса -->
+    <color name="accent_soft">#F0C391</color>
+    <!-- Подсказки в полях и неактивный текст -->
+    <color name="text_hint">#C9AE92</color>
+    <!-- Разделительные линии -->
+    <color name="divider">#F0E4D8</color>
+    <!-- Ошибки -->
+    <color name="error">#B3261E</color>
+
+    <!-- Бейдж скидки -->
+    <color name="badge_green">#A1BEA3</color>
+    <color name="badge_green_text">#275323</color>
+    <!-- Статус «Готовится» -->
+    <color name="status_cooking">#E8A3AF</color>
+    <color name="status_cooking_text">#73182E</color>
+    <!-- Статус «Выдан» -->
+    <color name="status_issued">#F2CF8C</color>
 </resources>
