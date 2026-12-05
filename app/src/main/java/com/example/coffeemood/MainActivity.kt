@@ -5,6 +5,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.coffeemood.databinding.ActivityMainBinding
+import androidx.fragment.app.FragmentManager
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,6 +34,9 @@ class MainActivity : AppCompatActivity() {
         val tabs = listOf(binding.navHome, binding.navPromo, binding.navCart, binding.navProfile)
         tabs.forEach { it.isSelected = false }
         selectedTab.isSelected = true
+
+        // Сбрасываем экраны, открытые поверх вкладки (например, список товаров)
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
 
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, fragment)
