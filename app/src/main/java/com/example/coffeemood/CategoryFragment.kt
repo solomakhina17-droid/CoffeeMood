@@ -4,8 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.GridLayoutManager
+import com.example.coffeemood.adapter.ProductAdapter
+import com.example.coffeemood.data.ProductRepository
 import com.example.coffeemood.databinding.FragmentCategoryBinding
 
 class CategoryFragment : Fragment() {
@@ -18,7 +22,6 @@ class CategoryFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Достаём то, что передал главный экран
         categoryId = requireArguments().getInt(ARG_CATEGORY_ID)
         titleRes = requireArguments().getInt(ARG_TITLE_RES)
     }
@@ -35,12 +38,18 @@ class CategoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Заголовок экрана: «Кофе», «Чай», «Матча» или «Десерты»
         binding.tvCategoryTitle.setText(titleRes)
 
-        // Стрелка назад возвращает на главный экран
         binding.btnBack.setOnClickListener {
             parentFragmentManager.popBackStack()
+        }
+
+        // Берём товары этой категории и показываем сеткой в 2 колонки
+        val products = ProductRepository.getByCategory(categoryId)
+        binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvProducts.adapter = ProductAdapter(products) { product ->
+            // Временно: показываем название товара. На шаге 5 здесь откроется карточка товара.
+            Toast.makeText(requireContext(), getString(product.nameRes), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -53,7 +62,6 @@ class CategoryFragment : Fragment() {
         private const val ARG_CATEGORY_ID = "category_id"
         private const val ARG_TITLE_RES = "title_res"
 
-        // Так главный экран создаёт этот фрагмент и передаёт ему данные
         fun newInstance(categoryId: Int, titleRes: Int) = CategoryFragment().apply {
             arguments = bundleOf(
                 ARG_CATEGORY_ID to categoryId,

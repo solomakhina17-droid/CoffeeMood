@@ -78,7 +78,7 @@
                     android:layout_height="30dp"
                     android:contentDescription="@string/cd_minus"
                     android:src="@drawable/ic_minus"
-                    app:tint="@color/primary" />
+                     />
 
                 <TextView
                     android:id="@+id/tvQuantity"
@@ -96,7 +96,7 @@
                     android:layout_height="30dp"
                     android:contentDescription="@string/cd_add"
                     android:src="@drawable/ic_plus"
-                    app:tint="@color/surface" />
+                     />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -51,16 +51,16 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:textSize="16sp"
             tools:text="от 250 ₽" />
 
         <ImageButton
             android:id="@+id/btnAdd"
             style="@style/Button.Add"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:contentDescription="@string/cd_add"
-            android:src="@drawable/ic_plus"
-            app:tint="@color/surface" />
+            android:src="@drawable/ic_plus" />
 
         <!-- Счётчик: скрыт, пока товара нет в корзине -->
         <LinearLayout
@@ -74,29 +74,28 @@
             <ImageButton
                 android:id="@+id/btnMinus"
                 style="@style/Button.Minus"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:contentDescription="@string/cd_minus"
-                android:src="@drawable/ic_minus"
-                app:tint="@color/primary" />
+                android:src="@drawable/ic_minus" />
 
             <TextView
                 android:id="@+id/tvQuantity"
                 style="@style/Text.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:textSize="13sp"
                 tools:text="1" />
 
             <ImageButton
                 android:id="@+id/btnPlus"
                 style="@style/Button.Add"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:contentDescription="@string/cd_add"
-                android:src="@drawable/ic_plus"
-                app:tint="@color/surface" />
+                android:src="@drawable/ic_plus" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
