@@ -1,7 +1,9 @@
 package com.example.coffeemood
 
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import com.example.coffeemood.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -14,12 +16,27 @@ class MainActivity : AppCompatActivity() {
         _binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // Нажатия на вкладки нижней панели
+        binding.navHome.setOnClickListener { openTab(binding.navHome, HomeFragment()) }
+        binding.navPromo.setOnClickListener { openTab(binding.navPromo, PromoFragment()) }
+        binding.navCart.setOnClickListener { openTab(binding.navCart, CartFragment()) }
+        binding.navProfile.setOnClickListener { openTab(binding.navProfile, ProfileFragment()) }
+
+        // При первом запуске открываем «Главную»
         if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, HomeFragment())
-                .commit()
+            openTab(binding.navHome, HomeFragment())
         }
-        binding.navHome.isSelected = true
+    }
+
+    // Подсвечивает выбранную вкладку и показывает нужный экран
+    private fun openTab(selectedTab: View, fragment: Fragment) {
+        val tabs = listOf(binding.navHome, binding.navPromo, binding.navCart, binding.navProfile)
+        tabs.forEach { it.isSelected = false }
+        selectedTab.isSelected = true
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .commit()
     }
 
     override fun onDestroy() {
