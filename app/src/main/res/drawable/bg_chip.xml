@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Выбранная кнопка закрашена, невыбранная с обводкой. Переключается через view.isSelected = true/false -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/bg_chip_selected" />
+    <item android:drawable="@drawable/bg_chip_unselected" />
+</selector>
