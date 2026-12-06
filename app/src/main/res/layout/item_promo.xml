@@ -45,6 +45,9 @@
         tools:text="При покупке любого большого напитка десерт со скидкой 30%" />
 
     <LinearLayout
+        android:id="@+id/layoutPromoCode"
+        android:clickable="true"
+        android:focusable="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
