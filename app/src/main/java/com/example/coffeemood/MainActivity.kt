@@ -50,6 +50,11 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    // Открывает вкладку «Корзина»
+    fun openCartTab() {
+        openTab(binding.navCart, CartFragment())
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         keyboardWatcher?.stop()
