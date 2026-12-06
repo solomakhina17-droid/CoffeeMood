@@ -4,11 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.coffeemood.adapter.ProductAdapter
+import com.example.coffeemood.data.CartRepository
+import com.example.coffeemood.data.OptionsRepository
+import com.example.coffeemood.data.Product
 import com.example.coffeemood.data.ProductRepository
 import com.example.coffeemood.databinding.FragmentCategoryBinding
 
@@ -19,6 +21,8 @@ class CategoryFragment : Fragment() {
 
     private var categoryId: Int = 0
     private var titleRes: Int = 0
+
+    private lateinit var adapter: ProductAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,15 +48,43 @@ class CategoryFragment : Fragment() {
             parentFragmentManager.popBackStack()
         }
 
-        // Берём товары этой категории и показываем сеткой в 2 колонки
         val products = ProductRepository.getByCategory(categoryId)
+        adapter = ProductAdapter(
+            products,
+            onAddClick = { product -> addProduct(product) },
+            onProductClick = { product -> openDetails(product) }
+        )
         binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), 2)
-        binding.rvProducts.adapter = ProductAdapter(products) { product ->
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ProductDetailFragment.newInstance(product.id))
-                .addToBackStack(null)
-                .commit()
+        binding.rvProducts.adapter = adapter
+
+        // Когда панель выбора добавила товар в корзину, обновляем счётчики на карточках
+        parentFragmentManager.setFragmentResultListener(
+            OptionsBottomSheet.RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, _ -> adapter.notifyDataSetChanged() }
+    }
+
+    // Нажатие на «+»: если есть что выбирать (размер или молоко), открываем панель.
+    // Если выбора нет (десерты, эспрессо), сразу кладём в корзину.
+    private fun addProduct(product: Product) {
+        val needsChoice = OptionsRepository.getSizes(product).size > 1 ||
+                OptionsRepository.getMilks(product).isNotEmpty()
+
+        if (needsChoice) {
+            OptionsBottomSheet.newInstance(product.id)
+                .show(parentFragmentManager, "options")
+        } else {
+            CartRepository.addDefault(product)
+            adapter.notifyDataSetChanged()
         }
+    }
+
+    // Нажатие на карточку открывает полную карточку товара
+    private fun openDetails(product: Product) {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, ProductDetailFragment.newInstance(product.id))
+            .addToBackStack(null)
+            .commit()
     }
 
     override fun onDestroyView() {

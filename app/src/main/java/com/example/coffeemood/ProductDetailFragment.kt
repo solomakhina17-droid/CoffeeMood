@@ -1,7 +1,6 @@
 package com.example.coffeemood
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -82,7 +81,6 @@ class ProductDetailFragment : Fragment() {
         // Добавить в корзину
         binding.btnAddToCart.setOnClickListener {
             CartRepository.add(product, selectedSize, selectedMilk)
-            Log.d("Cart", "В корзине штук: ${CartRepository.totalCount()}") // временно, уберём на шаге 6
 
             // На 1,5 секунды меняем текст кнопки, потом возвращаем
             binding.btnAddToCart.setText(R.string.product_added)

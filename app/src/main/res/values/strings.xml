@@ -147,4 +147,8 @@
     <string name="menu_muffin_desc">Ванильный маффин с шоколадом.</string>
     <string name="menu_milk_classic">Классическое молоко</string>
     <string name="menu_milk_lactose_free">Безлактозное молоко</string>
+
+    <string name="cart_promo_applied_format">Промокод применён. Скидка: %1$d ₽</string>
+    <string name="cart_promo_need_large">Скидка на десерт действует при покупке большого напитка (размер L)</string>
+    <string name="cart_order_done">Заказ оформлен</string>
 </resources>

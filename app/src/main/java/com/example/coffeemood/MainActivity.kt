@@ -3,6 +3,7 @@ package com.example.coffeemood
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.example.coffeemood.databinding.ActivityMainBinding
 import androidx.fragment.app.FragmentManager
@@ -11,11 +12,17 @@ class MainActivity : AppCompatActivity() {
 
     private var _binding: ActivityMainBinding? = null
     private val binding get() = _binding!!
+    private var keyboardWatcher: KeyboardWatcher? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         _binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Пока открыта клавиатура, нижняя панель скрыта
+        keyboardWatcher = KeyboardWatcher(binding.root) { isOpen ->
+            binding.bottomNav.isVisible = !isOpen
+        }
+        keyboardWatcher?.start()
 
         // Нажатия на вкладки нижней панели
         binding.navHome.setOnClickListener { openTab(binding.navHome, HomeFragment()) }
@@ -45,6 +52,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        keyboardWatcher?.stop()
         _binding = null
     }
 }
