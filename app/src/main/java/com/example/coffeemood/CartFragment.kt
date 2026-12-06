@@ -1,27 +1,26 @@
 package com.example.coffeemood
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.coffeemood.adapter.CartAdapter
+import com.example.coffeemood.data.CartItem
 import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.ShopRepository
 import com.example.coffeemood.databinding.FragmentCartBinding
-import android.content.Context
-import android.view.inputmethod.InputMethodManager
+import com.example.coffeemood.databinding.ItemCartBinding
 
 class CartFragment : Fragment() {
 
     private var _binding: FragmentCartBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var adapter: CartAdapter
     private var keyboardWatcher: KeyboardWatcher? = null
     private var keyboardOpen = false
 
@@ -37,18 +36,13 @@ class CartFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Список позиций корзины
-        adapter = CartAdapter(CartRepository.getItems()) { refresh() }
-        binding.rvCartItems.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvCartItems.adapter = adapter
-
-        // Выбор кофейни, промокод, заказ
         showShop()
         // Когда в панели выбрана другая кофейня, обновляем адрес
         parentFragmentManager.setFragmentResultListener(
             ShopBottomSheet.RESULT_KEY,
             viewLifecycleOwner
         ) { _, _ -> showShop() }
+
         binding.layoutShopSelect.setOnClickListener { chooseShop() }
         binding.btnApplyPromo.setOnClickListener { applyPromo() }
         binding.btnOrder.setOnClickListener { placeOrder() }
@@ -71,15 +65,58 @@ class CartFragment : Fragment() {
         binding.layoutEmpty.isVisible = !hasItems
 
         binding.tvTotal.text = getString(R.string.price_format, CartRepository.total())
-        adapter.notifyDataSetChanged()
+        showItems()
         showPromoMessage()
+    }
+
+    // Рисует строки корзины обычным столбиком (не RecyclerView),
+    // так показываются все позиции, сколько бы их ни было
+    private fun showItems() {
+        val container = binding.layoutCartItems
+        container.removeAllViews()
+        for (item in CartRepository.getItems().toList()) {
+            val row = ItemCartBinding.inflate(layoutInflater, container, false)
+            bindItem(row, item)
+            container.addView(row.root)
+        }
+    }
+
+    private fun bindItem(row: ItemCartBinding, item: CartItem) {
+        row.tvCartItemName.setText(item.product.nameRes)
+
+        // Строки «Размер: S» и название молока (у десертов их нет)
+        val lines = mutableListOf<String>()
+        item.size?.let { lines.add(getString(R.string.cart_size_format, it.name)) }
+        item.milk?.let { lines.add(getString(it.nameRes)) }
+        row.tvCartItemOptions.text = lines.joinToString("\n")
+        row.tvCartItemOptions.isVisible = lines.isNotEmpty()
+
+        row.tvCartItemPrice.text = getString(R.string.price_format, item.unitPrice * item.quantity)
+        row.tvQuantity.text = item.quantity.toString()
+
+        val imageId = resources.getIdentifier(
+            item.product.imageName, "drawable", requireContext().packageName
+        )
+        if (imageId != 0) {
+            row.ivCartItem.setImageResource(imageId)
+        } else {
+            row.ivCartItem.setImageDrawable(null)
+        }
+
+        row.btnPlus.setOnClickListener {
+            CartRepository.changeQuantity(item, +1)
+            refresh()
+        }
+        row.btnMinus.setOnClickListener {
+            CartRepository.changeQuantity(item, -1)
+            refresh()
+        }
     }
 
     private fun showShop() {
         binding.tvShopAddress.text = ShopRepository.shops[CartRepository.selectedShopIndex]
     }
 
-    // Окно со списком кофеен
     // Нижняя панель со списком кофеен
     private fun chooseShop() {
         ShopBottomSheet().show(parentFragmentManager, "shops")
@@ -91,18 +128,10 @@ class CartFragment : Fragment() {
         if (CartRepository.applyPromo(code)) {
             refresh()
         } else {
-            // Такого промокода нет
             binding.tvPromoMessage.isVisible = true
             binding.tvPromoMessage.setTextColor(ContextCompat.getColor(requireContext(), R.color.error))
             binding.tvPromoMessage.setText(R.string.cart_promo_invalid)
         }
-    }
-
-    // Закрывает клавиатуру после нажатия «Применить»
-    private fun hideKeyboard() {
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(binding.etPromo.windowToken, 0)
-        binding.etPromo.clearFocus()
     }
 
     // Сообщение под полем промокода: сколько сэкономили или что нужно для скидки
@@ -129,6 +158,13 @@ class CartFragment : Fragment() {
         binding.etPromo.text?.clear()
         refresh()
         Toast.makeText(requireContext(), R.string.cart_order_done, Toast.LENGTH_SHORT).show()
+    }
+
+    // Закрывает клавиатуру после нажатия «Применить»
+    private fun hideKeyboard() {
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(binding.etPromo.windowToken, 0)
+        binding.etPromo.clearFocus()
     }
 
     override fun onDestroyView() {
