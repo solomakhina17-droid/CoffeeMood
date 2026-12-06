@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.example.coffeemood.data.UserRepository
 import com.example.coffeemood.databinding.FragmentProfileBinding
 
 class ProfileFragment : Fragment() {
@@ -25,9 +26,18 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.rowAbout.setOnClickListener {
-            startActivity(Intent(requireContext(), AuthorActivity::class.java))
+        showUser()
+
+        // Карандаш, открывает панель «Редактировать»
+        binding.btnEditProfile.setOnClickListener {
+            EditProfileBottomSheet().show(parentFragmentManager, "edit_profile")
         }
+
+        // Когда в панели сохранили данные, обновляем имя и почту на экране
+        parentFragmentManager.setFragmentResultListener(
+            EditProfileBottomSheet.RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, _ -> showUser() }
 
         // «История заказов»
         binding.rowOrders.setOnClickListener {
@@ -36,6 +46,17 @@ class ProfileFragment : Fragment() {
                 .addToBackStack(null)
                 .commit()
         }
+
+        // «О приложении»
+        binding.rowAbout.setOnClickListener {
+            startActivity(Intent(requireContext(), AuthorActivity::class.java))
+        }
+    }
+
+    // Показывает имя и почту пользователя
+    private fun showUser() {
+        binding.tvProfileName.text = UserRepository.name
+        binding.tvProfileEmail.text = UserRepository.email
     }
 
     override fun onDestroyView() {
