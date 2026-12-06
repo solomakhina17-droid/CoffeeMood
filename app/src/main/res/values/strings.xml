@@ -90,6 +90,16 @@
     <string name="profile_logout">Выйти</string>
     <string name="profile_edit_title">Редактировать</string>
     <string name="profile_save">Сохранить</string>
+    <string name="profile_saved">Изменения сохранены</string>
+    <string name="edit_section_password">Смена пароля</string>
+    <string name="edit_password_hint">Оставьте поля пустыми, если пароль менять не нужно</string>
+    <string name="auth_old_password">Старый пароль</string>
+    <string name="auth_new_password">Новый пароль</string>
+    <string name="auth_repeat_password">Повторите новый пароль</string>
+    <string name="error_old_password_empty">Введите старый пароль</string>
+    <string name="error_old_password_wrong">Неверный старый пароль</string>
+    <string name="error_password_mismatch">Пароли не совпадают</string>
+    <string name="error_password_same">Новый пароль совпадает со старым</string>
 
     <!-- Заказы -->
     <string name="orders_title">История заказов</string>
