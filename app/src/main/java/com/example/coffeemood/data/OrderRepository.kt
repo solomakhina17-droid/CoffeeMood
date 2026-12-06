@@ -4,7 +4,7 @@ package com.example.coffeemood.data
 object OrderRepository {
 
     // Для демонстрации статус меняется сам
-    const val STEP_SECONDS = 15L
+    const val STEP_SECONDS = 30L
 
     private val orders = mutableListOf<Order>() // новые заказы сверху
     private var nextNumber = 1045

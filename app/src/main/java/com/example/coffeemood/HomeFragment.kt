@@ -17,7 +17,7 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    // Раз в 3 секунды обновляется блок текущего заказа
+    // Раз в 3 секунды обновляем блок текущего заказа (статус меняется сам)
     private val handler = Handler(Looper.getMainLooper())
     private val refreshTask = object : Runnable {
         override fun run() {
@@ -38,12 +38,12 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Кнопка «i» открывает экран автора
+        // Кнопка «i» открывает экран автора (явный Intent)
         binding.btnAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AuthorActivity::class.java))
         }
 
-        // Плитки категорий
+        // Плитки категорий. Номера: 1 Кофе, 2 Чай, 3 Матча, 4 Десерты
         binding.cardCoffee.setOnClickListener { openCategory(1, R.string.category_coffee) }
         binding.cardTea.setOnClickListener { openCategory(2, R.string.category_tea) }
         binding.cardMatcha.setOnClickListener { openCategory(3, R.string.category_matcha) }
@@ -52,7 +52,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        handler.post(refreshTask)
+        handler.post(refreshTask) // запускаем обновление, пока экран на виду
     }
 
     override fun onPause() {

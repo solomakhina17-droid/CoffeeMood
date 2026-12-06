@@ -28,6 +28,14 @@ class ProfileFragment : Fragment() {
         binding.rowAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AuthorActivity::class.java))
         }
+
+        // «История заказов»
+        binding.rowOrders.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, OrdersFragment())
+                .addToBackStack(null)
+                .commit()
+        }
     }
 
     override fun onDestroyView() {
