@@ -11,6 +11,7 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
+    android:foreground="?attr/selectableItemBackground"
     android:padding="12dp">
 
     <androidx.cardview.widget.CardView

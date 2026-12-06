@@ -1,5 +1,6 @@
 package com.example.coffeemood.adapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -50,7 +51,10 @@ class ProductAdapter(
         showQuantity(holder, quantities[product.id] ?: 0)
 
         // Нажатие на карточку
-        b.cardProduct.setOnClickListener { onProductClick(product) }
+        b.root.setOnClickListener {
+            Log.d("Click", "Нажали на товар: ${product.id}")
+            onProductClick(product)
+        }
 
         // Кнопки «+» и «-»
         b.btnAdd.setOnClickListener { changeQuantity(holder, product, +1) }

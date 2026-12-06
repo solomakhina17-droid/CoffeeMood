@@ -61,12 +61,13 @@
                     tools:text="от 250 ₽" />
 
                 <!-- Размеры: сюда в коде добавляются кнопки из item_chip -->
-                <LinearLayout
+                <com.google.android.material.chip.ChipGroup
                     android:id="@+id/layoutSizes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:orientation="horizontal" />
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="8dp" />
 
                 <TextView
                     style="@style/Text.CardTitle"
@@ -97,19 +98,13 @@
                         android:layout_marginTop="20dp"
                         android:text="@string/product_milk_title" />
 
-                    <HorizontalScrollView
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/layoutMilk"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:overScrollMode="never"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:id="@+id/layoutMilk"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal" />
-                    </HorizontalScrollView>
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="8dp" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

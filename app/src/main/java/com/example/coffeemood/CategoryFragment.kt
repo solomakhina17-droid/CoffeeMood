@@ -48,8 +48,10 @@ class CategoryFragment : Fragment() {
         val products = ProductRepository.getByCategory(categoryId)
         binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), 2)
         binding.rvProducts.adapter = ProductAdapter(products) { product ->
-            // Временно: показываем название товара. На шаге 5 здесь откроется карточка товара.
-            Toast.makeText(requireContext(), getString(product.nameRes), Toast.LENGTH_SHORT).show()
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, ProductDetailFragment.newInstance(product.id))
+                .addToBackStack(null)
+                .commit()
         }
     }
 
