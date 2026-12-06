@@ -2,16 +2,29 @@ package com.example.coffeemood
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import com.example.coffeemood.data.OrderRepository
 import com.example.coffeemood.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+
+    // Раз в 3 секунды обновляется блок текущего заказа
+    private val handler = Handler(Looper.getMainLooper())
+    private val refreshTask = object : Runnable {
+        override fun run() {
+            showCurrentOrder()
+            handler.postDelayed(this, 3000)
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -25,16 +38,59 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Кнопка «i» открывает экран автора (явный Intent)
+        // Кнопка «i» открывает экран автора
         binding.btnAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AuthorActivity::class.java))
         }
 
-        // Плитки категорий. Номера: 1 Кофе, 2 Чай, 3 Матча, 4 Десерты
+        // Плитки категорий
         binding.cardCoffee.setOnClickListener { openCategory(1, R.string.category_coffee) }
         binding.cardTea.setOnClickListener { openCategory(2, R.string.category_tea) }
         binding.cardMatcha.setOnClickListener { openCategory(3, R.string.category_matcha) }
         binding.cardDessert.setOnClickListener { openCategory(4, R.string.category_dessert) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.post(refreshTask)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(refreshTask)
+    }
+
+    // Показывает блок текущего заказа, если есть заказ, который ещё не выдан
+    private fun showCurrentOrder() {
+        val b = _binding ?: return
+        val order = OrderRepository.currentOrder()
+        b.cardCurrentOrder.isVisible = order != null
+        if (order == null) return
+
+        val first = order.items.first()
+        b.tvCurrentOrderName.setText(first.product.nameRes)
+
+        // Один товар: размер и молоко. Несколько: «и ещё N»
+        val options = if (order.items.size == 1) {
+            OrderUi.optionsText(requireContext(), first)
+        } else {
+            getString(R.string.order_more_format, order.items.size - 1)
+        }
+        b.tvCurrentOrderOptions.text = options
+        b.tvCurrentOrderOptions.isVisible = options.isNotEmpty()
+
+        b.tvCurrentOrderPrice.text = getString(R.string.price_format, order.total)
+        b.tvCurrentOrderQty.text = getString(R.string.order_quantity_format, order.totalCount)
+        OrderUi.setProductImage(b.ivCurrentOrder, first.product)
+        OrderUi.bindProgress(b.includeProgress, OrderRepository.statusOf(order))
+
+        // Нажатие на блок открывает детали заказа
+        b.cardCurrentOrder.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, OrderDetailsFragment.newInstance(order.number))
+                .addToBackStack(null)
+                .commit()
+        }
     }
 
     // Открывает экран списка выбранной категории
@@ -47,6 +103,7 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        handler.removeCallbacks(refreshTask)
         _binding = null
     }
 }
