@@ -111,14 +111,12 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/order_composition" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvOrderItems"
+            <LinearLayout
+                android:id="@+id/layoutOrderItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:nestedScrollingEnabled="false"
-                tools:itemCount="1"
-                tools:listitem="@layout/item_cart" />
+                android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
 
