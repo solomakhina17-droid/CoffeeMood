@@ -66,6 +66,9 @@
     <string name="promo_title">Акции</string>
     <string name="promo_code_label">ПРОМОКОД</string>
     <string name="promo_discount_format">-%1$d%%</string>
+    <string name="promo_sweet_friday_title">Сладкая пятница!</string>
+    <string name="promo_sweet_friday_desc">При покупке любого большого напитка десерт со скидкой 30%</string>
+    <string name="promo_copied">Промокод скопирован</string>
 
     <!-- Корзина -->
     <string name="cart_title">Корзина</string>
