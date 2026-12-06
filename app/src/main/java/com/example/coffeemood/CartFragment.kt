@@ -15,6 +15,7 @@ import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.ShopRepository
 import com.example.coffeemood.databinding.FragmentCartBinding
 import com.example.coffeemood.databinding.ItemCartBinding
+import android.graphics.Paint
 
 class CartFragment : Fragment() {
 
@@ -69,8 +70,7 @@ class CartFragment : Fragment() {
         showPromoMessage()
     }
 
-    // Рисует строки корзины обычным столбиком (не RecyclerView),
-    // так показываются все позиции, сколько бы их ни было
+    // Рисует строки корзины
     private fun showItems() {
         val container = binding.layoutCartItems
         container.removeAllViews()
@@ -91,7 +91,18 @@ class CartFragment : Fragment() {
         row.tvCartItemOptions.text = lines.joinToString("\n")
         row.tvCartItemOptions.isVisible = lines.isNotEmpty()
 
-        row.tvCartItemPrice.text = getString(R.string.price_format, item.unitPrice * item.quantity)
+        // Цена с учётом скидки, старая цена зачёркнута
+        val fullUnit = item.unitPrice
+        val nowUnit = CartRepository.discountedPrice(item.product, fullUnit)
+        row.tvCartItemPrice.text = getString(R.string.price_format, nowUnit * item.quantity)
+
+        val hasDiscount = nowUnit != fullUnit
+        row.tvCartItemOldPrice.isVisible = hasDiscount
+        if (hasDiscount) {
+            row.tvCartItemOldPrice.text = getString(R.string.price_format, fullUnit * item.quantity)
+            row.tvCartItemOldPrice.paintFlags =
+                row.tvCartItemOldPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        }
         row.tvQuantity.text = item.quantity.toString()
 
         val imageId = resources.getIdentifier(
@@ -134,7 +145,7 @@ class CartFragment : Fragment() {
         }
     }
 
-    // Сообщение под полем промокода: сколько сэкономили или что нужно для скидки
+    // Сообщение под полем промокода
     private fun showPromoMessage() {
         if (CartRepository.appliedPromo == null) {
             binding.tvPromoMessage.isVisible = false
@@ -153,7 +164,6 @@ class CartFragment : Fragment() {
     private fun placeOrder() {
         if (CartRepository.getItems().isEmpty()) return
 
-        // На шаге 7 здесь заказ будет сохраняться в историю
         CartRepository.clear()
         binding.etPromo.text?.clear()
         refresh()

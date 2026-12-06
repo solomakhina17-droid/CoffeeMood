@@ -9,6 +9,7 @@ import com.example.coffeemood.R
 import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.Product
 import com.example.coffeemood.databinding.ItemProductBinding
+import android.graphics.Paint
 
 class ProductAdapter(
     private val products: List<Product>,
@@ -32,9 +33,18 @@ class ProductAdapter(
 
         b.tvProductName.setText(product.nameRes)
 
-        // Цена: «от 250 ₽» у напитков, просто «260 ₽» у десертов
+        // Цена
+        val nowPrice = CartRepository.discountedPrice(product, product.basePrice)
         val priceFormat = if (product.hasSizes) R.string.price_from_format else R.string.price_format
-        b.tvProductPrice.text = context.getString(priceFormat, product.basePrice)
+        b.tvProductPrice.text = context.getString(priceFormat, nowPrice)
+
+        val hasDiscount = nowPrice != product.basePrice
+        b.tvProductOldPrice.isVisible = hasDiscount
+        if (hasDiscount) {
+            b.tvProductOldPrice.text = context.getString(R.string.price_format, product.basePrice)
+            b.tvProductOldPrice.paintFlags =
+                b.tvProductOldPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        }
 
         // Картинка ищется по имени файла
         val imageId = context.resources.getIdentifier(product.imageName, "drawable", context.packageName)
@@ -68,8 +78,6 @@ class ProductAdapter(
         showQuantity(holder, CartRepository.quantityOf(product.id))
     }
 
-    // Если количество 0: видна кнопка «+» и цена крупнее (16).
-    // Если больше 0: виден счётчик «- 1 +» и цена мельче (13).
     private fun showQuantity(holder: ProductViewHolder, quantity: Int) {
         val b = holder.binding
         b.btnAdd.isVisible = quantity == 0

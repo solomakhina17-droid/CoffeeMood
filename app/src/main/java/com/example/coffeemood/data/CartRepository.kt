@@ -77,17 +77,24 @@ object CartRepository {
         return true
     }
 
-    // Скидка: процент от суммы десертов, если в корзине есть большой напиток (размер L)
-    fun discount(): Int {
+    // Есть ли в корзине большой напиток (размер L): он нужен для скидки на десерт
+    private fun hasLargeDrink(): Boolean =
+        items.any { it.product.categoryId != DESSERT_CATEGORY && it.size?.name == "L" }
+
+    // Процент скидки для товара (0, если промокод не применён или условие не выполнено)
+    fun discountPercentFor(product: Product): Int {
         val promo = appliedPromo ?: return 0
-        val hasLargeDrink = items.any {
-            it.product.categoryId != DESSERT_CATEGORY && it.size?.name == "L"
-        }
-        if (!hasLargeDrink) return 0
-        val dessertsSum = items
-            .filter { it.product.categoryId == DESSERT_CATEGORY }
-            .sumOf { it.unitPrice * it.quantity }
-        return dessertsSum * promo.discountPercent / 100
+        if (product.categoryId != DESSERT_CATEGORY) return 0
+        return if (hasLargeDrink()) promo.discountPercent else 0
+    }
+
+    // Цена со скидкой (скидка есть только у десертов, когда условие выполнено)
+    fun discountedPrice(product: Product, price: Int): Int =
+        price - price * discountPercentFor(product) / 100
+
+    // Общая сумма скидки по корзине
+    fun discount(): Int = items.sumOf {
+        (it.unitPrice - discountedPrice(it.product, it.unitPrice)) * it.quantity
     }
 
     // Итого к оплате
