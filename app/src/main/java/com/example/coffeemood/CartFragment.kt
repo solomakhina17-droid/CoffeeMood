@@ -16,6 +16,7 @@ import com.example.coffeemood.data.ShopRepository
 import com.example.coffeemood.databinding.FragmentCartBinding
 import com.example.coffeemood.databinding.ItemCartBinding
 import android.graphics.Paint
+import com.example.coffeemood.data.OrderRepository
 
 class CartFragment : Fragment() {
 
@@ -164,6 +165,7 @@ class CartFragment : Fragment() {
     private fun placeOrder() {
         if (CartRepository.getItems().isEmpty()) return
 
+        OrderRepository.create()
         CartRepository.clear()
         binding.etPromo.text?.clear()
         refresh()
