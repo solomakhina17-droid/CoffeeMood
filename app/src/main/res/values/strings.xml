@@ -166,4 +166,17 @@
 
     <string name="order_more_format">и ещё %1$d</string>
     <string name="order_list_number_format">#%1$d</string>
+
+    <!-- Вход, гость, сброс пароля -->
+    <string name="auth_error_credentials">Неверная почта или пароль</string>
+    <string name="error_email_taken">Эта почта уже зарегистрирована</string>
+    <string name="profile_guest_name">Гость</string>
+    <string name="profile_login">Войти</string>
+    <string name="login_required_title">Нужен вход</string>
+    <string name="login_required_text">Чтобы оформить заказ, войдите в аккаунт или зарегистрируйтесь. Корзина сохранится.</string>
+    <string name="login_required_button">Войти или зарегистрироваться</string>
+    <string name="forgot_title">Сброс пароля</string>
+    <string name="forgot_hint">Введите почту, мы отправим ссылку для сброса пароля</string>
+    <string name="forgot_send">Отправить</string>
+    <string name="forgot_stub">Пока заглушка: письмо будет отправляться после подключения Supabase</string>
 </resources>
