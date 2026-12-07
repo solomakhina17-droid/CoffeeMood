@@ -17,7 +17,7 @@
 
         <!-- Первым открывается экран входа -->
         <activity
-            android:name=".MainActivity"
+            android:name=".AuthActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -26,8 +26,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Главный экран с вкладками -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
-        <!-- Экран «О приложении» (информация об авторе) -->
+        <!-- Экран «О приложении» -->
         <activity
             android:name=".AuthorActivity"
             android:exported="false" />
