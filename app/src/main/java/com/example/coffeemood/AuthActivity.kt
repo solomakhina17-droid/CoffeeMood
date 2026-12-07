@@ -11,6 +11,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.example.coffeemood.data.UserRepository
 import com.example.coffeemood.databinding.ActivityAuthBinding
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import com.example.coffeemood.data.CategoryDto
+import com.example.coffeemood.data.SupabaseProvider
+import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.launch
 
 class AuthActivity : AppCompatActivity() {
 
@@ -55,6 +61,18 @@ class AuthActivity : AppCompatActivity() {
         // Забыли пароль
         binding.tvForgotPassword.setOnClickListener {
             ForgotPasswordBottomSheet().show(supportFragmentManager, "forgot")
+        }
+
+        // ВРЕМЕННО: проверка связи с базой
+        lifecycleScope.launch {
+            try {
+                val categories = SupabaseProvider.client.from("categories")
+                    .select()
+                    .decodeList<CategoryDto>()
+                Log.d("Supabase", "Категорий в базе: ${categories.size}")
+            } catch (e: Exception) {
+                Log.e("Supabase", "Ошибка подключения", e)
+            }
         }
     }
 
