@@ -4,13 +4,13 @@ package com.example.coffeemood.data
 object OrderRepository {
 
     // Для демонстрации статус меняется сам
-    const val STEP_SECONDS = 30L
+    const val STEP_SECONDS = 60L
 
     private val orders = mutableListOf<Order>() // новые заказы сверху
     private var nextNumber = 1045
 
     init {
-        // Старый выданный заказ для примера в истории
+        // Старый выданный заказ тестового пользователя для примера в истории
         val product = ProductRepository.getById(11)!!
         val item = OrderItem(
             product,
@@ -25,17 +25,20 @@ object OrderRepository {
                 System.currentTimeMillis() - 2 * 24 * 60 * 60 * 1000L,
                 ShopRepository.shops[0],
                 listOf(item),
-                product.basePrice
+                product.basePrice,
+                1
             )
         )
     }
 
-    fun getAll(): List<Order> = orders
+    // Заказы только текущего пользователя
+    fun getAll(): List<Order> = orders.filter { it.userId == UserRepository.currentUserId }
 
     fun getByNumber(number: Int): Order? = orders.find { it.number == number }
 
     // Создаёт заказ из текущей корзины
     fun create(): Order? {
+        val userId = UserRepository.currentUserId ?: return null
         val cartItems = CartRepository.getItems()
         if (cartItems.isEmpty()) return null
 
@@ -53,7 +56,8 @@ object OrderRepository {
             System.currentTimeMillis(),
             ShopRepository.shops[CartRepository.selectedShopIndex],
             items,
-            CartRepository.total()
+            CartRepository.total(),
+            userId
         )
         orders.add(0, order)
         return order
@@ -70,6 +74,6 @@ object OrderRepository {
         }
     }
 
-    // Последний заказ, который ещё не выдан
-    fun currentOrder(): Order? = orders.firstOrNull { statusOf(it) != OrderStatus.ISSUED }
+    // Последний заказ текущего пользователя, который ещё не выдан
+    fun currentOrder(): Order? = getAll().firstOrNull { statusOf(it) != OrderStatus.ISSUED }
 }
