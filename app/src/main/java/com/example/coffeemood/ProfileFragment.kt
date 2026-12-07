@@ -5,7 +5,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.UserRepository
 import com.example.coffeemood.databinding.FragmentProfileBinding
 
@@ -28,7 +30,7 @@ class ProfileFragment : Fragment() {
 
         showUser()
 
-        // Карандаш, открывает панель «Редактировать»
+        // открывает панель «Редактировать»
         binding.btnEditProfile.setOnClickListener {
             EditProfileBottomSheet().show(parentFragmentManager, "edit_profile")
         }
@@ -51,12 +53,25 @@ class ProfileFragment : Fragment() {
         binding.rowAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AuthorActivity::class.java))
         }
+
+        // «Выйти» (у гостя кнопка называется «Войти»)
+        binding.btnLogout.setOnClickListener {
+            // Корзину гостя сохраняем, чтобы после входа товары остались
+            if (!UserRepository.isGuest) CartRepository.clear()
+            UserRepository.logout()
+            AuthActivity.open(requireContext())
+        }
     }
 
-    // Показывает имя и почту пользователя
+    // Показывает имя и почту
     private fun showUser() {
-        binding.tvProfileName.text = UserRepository.name
+        val isGuest = UserRepository.isGuest
+        binding.tvProfileName.text =
+            if (isGuest) getString(R.string.profile_guest_name) else UserRepository.name
         binding.tvProfileEmail.text = UserRepository.email
+        binding.tvProfileEmail.isVisible = !isGuest
+        binding.btnEditProfile.isVisible = !isGuest
+        binding.btnLogout.setText(if (isGuest) R.string.profile_login else R.string.profile_logout)
     }
 
     override fun onDestroyView() {

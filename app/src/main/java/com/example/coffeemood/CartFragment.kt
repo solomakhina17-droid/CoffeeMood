@@ -17,6 +17,7 @@ import com.example.coffeemood.databinding.FragmentCartBinding
 import com.example.coffeemood.databinding.ItemCartBinding
 import android.graphics.Paint
 import com.example.coffeemood.data.OrderRepository
+import com.example.coffeemood.data.UserRepository
 
 class CartFragment : Fragment() {
 
@@ -59,7 +60,6 @@ class CartFragment : Fragment() {
         refresh()
     }
 
-    // Обновляет экран: пустая корзина или список, итог, сообщение о промокоде
     private fun refresh() {
         val hasItems = CartRepository.getItems().isNotEmpty()
         binding.scrollCart.isVisible = hasItems
@@ -165,6 +165,13 @@ class CartFragment : Fragment() {
     private fun placeOrder() {
         if (CartRepository.getItems().isEmpty()) return
 
+        // Гость не может оформить заказ, предлагаем войти
+        if (!UserRepository.isLoggedIn) {
+            LoginRequiredBottomSheet().show(parentFragmentManager, "login_required")
+            return
+        }
+
+        // Сначала сохраняем заказ в историю, потом очищаем корзину
         OrderRepository.create()
         CartRepository.clear()
         binding.etPromo.text?.clear()

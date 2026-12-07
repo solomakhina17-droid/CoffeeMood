@@ -19,7 +19,7 @@ class EditProfileBottomSheet : BottomSheetDialogFragment() {
     private var _binding: BottomSheetEditProfileBinding? = null
     private val binding get() = _binding!!
 
-    // Своя тема панели (та же, что у остальных нижних панелей)
+    // Своя тема панели
     override fun getTheme(): Int = R.style.Theme_CoffeeMood_BottomSheetDialog
 
     override fun onCreateView(
@@ -33,7 +33,6 @@ class EditProfileBottomSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        // Панель раскрыта целиком и поднимается над клавиатурой
         (dialog as? BottomSheetDialog)?.behavior?.apply {
             state = BottomSheetBehavior.STATE_EXPANDED
             skipCollapsed = true
@@ -76,6 +75,9 @@ class EditProfileBottomSheet : BottomSheetDialogFragment() {
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             binding.etEditEmail.error = getString(R.string.error_email_invalid)
+            isValid = false
+        } else if (UserRepository.isEmailTakenByOther(email)) {
+            binding.etEditEmail.error = getString(R.string.error_email_taken)
             isValid = false
         }
 
