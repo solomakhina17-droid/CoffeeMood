@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -45,13 +44,10 @@ class ProductDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Название, описание и фото
-        binding.tvProductName.setText(product.nameRes)
-        binding.tvProductDescription.setText(product.descriptionRes)
+        binding.tvProductName.text = product.name
+        binding.tvProductDescription.text = product.description
 
-        val imageId = resources.getIdentifier(product.imageName, "drawable", requireContext().packageName)
-        if (imageId != 0) {
-            binding.ivProductPhoto.setImageResource(imageId)
-        }
+        ImageLoader.load(binding.ivProductPhoto, product.imageName)
 
         // Размеры (у десертов их нет, блок скрывается)
         val sizes = OptionsRepository.getSizes(product)
@@ -66,7 +62,7 @@ class ProductDetailFragment : Fragment() {
         val milks = OptionsRepository.getMilks(product)
         selectedMilk = milks.firstOrNull()
         binding.layoutMilkBlock.isVisible = milks.isNotEmpty()
-        addChips(binding.layoutMilk, milks.map { getString(it.nameRes) }) { index ->
+        addChips(binding.layoutMilk, milks.map { it.name }) { index ->
             selectedMilk = milks[index]
             updatePrice()
         }

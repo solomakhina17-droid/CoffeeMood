@@ -75,7 +75,7 @@ class OrderDetailsFragment : Fragment() {
         for (item in order.items) {
             val row = ItemCartBinding.inflate(layoutInflater, container, false)
 
-            row.tvCartItemName.setText(item.product.nameRes)
+            row.tvCartItemName.text = item.product.name
 
             val options = OrderUi.optionsText(requireContext(), item)
             row.tvCartItemOptions.text = options

@@ -53,7 +53,7 @@ class OptionsBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.tvSheetTitle.setText(product.nameRes)
+        binding.tvSheetTitle.text = product.name
         binding.tvSheetPrice.text = getString(R.string.price_from_format, product.basePrice)
 
         // Размеры
@@ -69,7 +69,7 @@ class OptionsBottomSheet : BottomSheetDialogFragment() {
         val milks = OptionsRepository.getMilks(product)
         selectedMilk = milks.firstOrNull()
         binding.layoutSheetMilkBlock.isVisible = milks.isNotEmpty()
-        addChips(binding.layoutSheetMilk, milks.map { getString(it.nameRes) }) { index ->
+        addChips(binding.layoutSheetMilk, milks.map { it.name }) { index ->
             selectedMilk = milks[index]
             updatePrice()
         }

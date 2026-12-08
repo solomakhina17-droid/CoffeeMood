@@ -24,13 +24,13 @@ object OrderUi {
     fun optionsText(context: Context, item: OrderItem): String {
         val lines = mutableListOf<String>()
         item.size?.let { lines.add(context.getString(R.string.cart_size_format, it.name)) }
-        item.milk?.let { lines.add(context.getString(it.nameRes)) }
+        item.milk?.let { lines.add(it.name) }
         return lines.joinToString("\n")
     }
 
     // Название заказа
     fun title(context: Context, order: Order): String {
-        val name = context.getString(order.items.first().product.nameRes)
+        val name = order.items.first().product.name
         return if (order.items.size > 1) {
             name + " " + context.getString(R.string.order_more_format, order.items.size - 1)
         } else {
@@ -38,11 +38,9 @@ object OrderUi {
         }
     }
 
-    // Картинка товара по имени файла
+    // Картинка товара
     fun setProductImage(imageView: ImageView, product: Product) {
-        val context = imageView.context
-        val id = context.resources.getIdentifier(product.imageName, "drawable", context.packageName)
-        if (id != 0) imageView.setImageResource(id) else imageView.setImageDrawable(null)
+        ImageLoader.load(imageView, product.imageName)
     }
 
     // Цветная плашка статуса в списке заказов

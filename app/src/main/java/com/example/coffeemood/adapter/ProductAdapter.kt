@@ -1,15 +1,16 @@
 package com.example.coffeemood.adapter
 
+import android.graphics.Paint
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import com.example.coffeemood.ImageLoader
 import com.example.coffeemood.R
 import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.Product
 import com.example.coffeemood.databinding.ItemProductBinding
-import android.graphics.Paint
 
 class ProductAdapter(
     private val products: List<Product>,
@@ -31,7 +32,7 @@ class ProductAdapter(
         val b = holder.binding
         val context = b.root.context
 
-        b.tvProductName.setText(product.nameRes)
+        b.tvProductName.text = product.name
 
         // Цена
         val nowPrice = CartRepository.discountedPrice(product, product.basePrice)
@@ -46,18 +47,11 @@ class ProductAdapter(
                 b.tvProductOldPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         }
 
-        // Картинка ищется по имени файла
-        val imageId = context.resources.getIdentifier(product.imageName, "drawable", context.packageName)
-        if (imageId != 0) {
-            b.ivProduct.setImageResource(imageId)
-        } else {
-            b.ivProduct.setImageDrawable(null)
-        }
+        // Картинка
+        ImageLoader.load(b.ivProduct, product.imageName)
 
-        // Количество берём из корзины
         showQuantity(holder, CartRepository.quantityOf(product.id))
 
-        // Нажатие на любое место карточки открывает карточку товара
         b.root.setOnClickListener {
             Log.d("Click", "Нажали на товар: ${product.id}")
             onProductClick(product)
@@ -77,6 +71,7 @@ class ProductAdapter(
         }
         showQuantity(holder, CartRepository.quantityOf(product.id))
     }
+
 
     private fun showQuantity(holder: ProductViewHolder, quantity: Int) {
         val b = holder.binding

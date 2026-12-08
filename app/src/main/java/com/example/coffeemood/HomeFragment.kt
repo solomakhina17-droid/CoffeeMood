@@ -68,7 +68,7 @@ class HomeFragment : Fragment() {
         if (order == null) return
 
         val first = order.items.first()
-        b.tvCurrentOrderName.setText(first.product.nameRes)
+        b.tvCurrentOrderName.text = first.product.name
 
         // Один товар: размер и молоко. Несколько: «и ещё N»
         val options = if (order.items.size == 1) {

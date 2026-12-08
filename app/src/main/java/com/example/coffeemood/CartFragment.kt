@@ -83,12 +83,12 @@ class CartFragment : Fragment() {
     }
 
     private fun bindItem(row: ItemCartBinding, item: CartItem) {
-        row.tvCartItemName.setText(item.product.nameRes)
+        row.tvCartItemName.text = item.product.name
 
         // Строки «Размер: S» и название молока (у десертов их нет)
         val lines = mutableListOf<String>()
         item.size?.let { lines.add(getString(R.string.cart_size_format, it.name)) }
-        item.milk?.let { lines.add(getString(it.nameRes)) }
+        item.milk?.let { lines.add(it.name) }
         row.tvCartItemOptions.text = lines.joinToString("\n")
         row.tvCartItemOptions.isVisible = lines.isNotEmpty()
 
@@ -106,14 +106,7 @@ class CartFragment : Fragment() {
         }
         row.tvQuantity.text = item.quantity.toString()
 
-        val imageId = resources.getIdentifier(
-            item.product.imageName, "drawable", requireContext().packageName
-        )
-        if (imageId != 0) {
-            row.ivCartItem.setImageResource(imageId)
-        } else {
-            row.ivCartItem.setImageDrawable(null)
-        }
+        ImageLoader.load(row.ivCartItem, item.product.imageName)
 
         row.btnPlus.setOnClickListener {
             CartRepository.changeQuantity(item, +1)
