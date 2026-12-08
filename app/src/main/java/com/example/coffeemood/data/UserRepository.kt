@@ -4,6 +4,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.auth.OtpType
 
 // Пользователь приложения
 object UserRepository {
@@ -110,6 +111,26 @@ object UserRepository {
 
     suspend fun changePassword(newPassword: String) {
         auth.updateUser { password = newPassword }
+    }
+
+    suspend fun sendResetCode(email: String) {
+        auth.resetPasswordForEmail(email)
+    }
+
+    suspend fun verifyResetCode(email: String, code: String) {
+        auth.verifyEmailOtp(type = OtpType.Email.RECOVERY, email = email, token = code)
+    }
+
+    suspend fun finishPasswordReset(newPassword: String) {
+        try {
+            auth.updateUser { password = newPassword }
+        } finally {
+            try {
+                auth.signOut()
+            } catch (e: Exception) {
+            }
+            clearLocal()
+        }
     }
 
     // Загружает данные вошедшего пользователя

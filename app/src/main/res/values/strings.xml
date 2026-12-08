@@ -182,4 +182,16 @@
 
     <string name="menu_load_error">Не удалось загрузить меню. Проверьте интернет и нажмите, чтобы повторить</string>
     <string name="error_generic">Что-то пошло не так. Попробуйте ещё раз</string>
+    <!-- Сброс пароля -->
+    <string name="forgot_send_code">Получить код</string>
+    <string name="forgot_code_sent_format">Мы отправили код на %1$s. Введите его и придумайте новый пароль</string>
+    <string name="auth_code">Код из письма</string>
+    <string name="forgot_change">Сменить пароль</string>
+    <string name="forgot_resend">Отправить код ещё раз</string>
+    <string name="forgot_resent">Код отправлен повторно</string>
+    <string name="forgot_done">Пароль изменён. Войдите с новым паролем</string>
+    <string name="forgot_send_failed">Не удалось отправить код. Подождите минуту и попробуйте снова</string>
+    <string name="forgot_change_failed">Не удалось сменить пароль. Запросите код ещё раз</string>
+    <string name="error_code_wrong">Неверный или просроченный код</string>
+    <string name="error_password_same_old">Новый пароль должен отличаться от старого</string>
 </resources>
