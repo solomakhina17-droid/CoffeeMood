@@ -10,7 +10,7 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:padding="12dp">
 
     <ImageView
         android:layout_width="@dimen/icon_size"
@@ -21,12 +21,13 @@
 
     <TextView
         android:id="@+id/tvShopRowAddress"
-        style="@style/Text.CardTitle"
+        style="@style/Text.Body"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_weight="1"
         android:textColor="@color/chip_text"
+        android:textSize="13sp"
         tools:text="г. Москва, ул. Ленина, 12" />
 
     <ImageView

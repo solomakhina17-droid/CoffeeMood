@@ -4,8 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.ShopRepository
 import com.example.coffeemood.databinding.BottomSheetShopsBinding
@@ -32,7 +34,12 @@ class ShopBottomSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        (dialog as? BottomSheetDialog)?.behavior?.state = BottomSheetBehavior.STATE_EXPANDED
+        (dialog as? BottomSheetDialog)?.behavior?.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+        }
+        // Панель поднимается над клавиатурой, когда вводишь адрес
+        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -40,11 +47,26 @@ class ShopBottomSheet : BottomSheetDialogFragment() {
 
         binding.btnCloseShops.setOnClickListener { dismiss() }
 
-        // Строка для каждой кофейни; выбранная закрашена и с галочкой
+        showShops("")
+        binding.etShopSearch.doAfterTextChanged { showShops(it?.toString().orEmpty()) }
+    }
+
+    private fun showShops(query: String) {
+        val b = _binding ?: return
+        val container = b.layoutShops
+        container.removeAllViews()
+
+        val q = query.trim().lowercase()
+        var found = 0
+
         ShopRepository.shops.forEachIndexed { index, address ->
-            val row = ItemShopBinding.inflate(layoutInflater, binding.layoutShops, false)
+            if (q.isNotEmpty() && !address.lowercase().contains(q)) return@forEachIndexed
+            found++
+
+            val row = ItemShopBinding.inflate(layoutInflater, container, false)
             row.tvShopRowAddress.text = address
 
+            // Выбранная кофейня закрашена и с галочкой
             val isChosen = index == CartRepository.selectedShopIndex
             row.root.isSelected = isChosen
             row.ivShopCheck.isVisible = isChosen
@@ -54,8 +76,9 @@ class ShopBottomSheet : BottomSheetDialogFragment() {
                 parentFragmentManager.setFragmentResult(RESULT_KEY, bundleOf())
                 dismiss()
             }
-            binding.layoutShops.addView(row.root)
+            container.addView(row.root)
         }
+        b.tvShopsEmpty.isVisible = found == 0
     }
 
     override fun onDestroyView() {

@@ -194,4 +194,7 @@
     <string name="forgot_change_failed">Не удалось сменить пароль. Запросите код ещё раз</string>
     <string name="error_code_wrong">Неверный или просроченный код</string>
     <string name="error_password_same_old">Новый пароль должен отличаться от старого</string>
+
+    <string name="shops_search_hint">Поиск по адресу</string>
+    <string name="shops_not_found">Ничего не найдено</string>
 </resources>
