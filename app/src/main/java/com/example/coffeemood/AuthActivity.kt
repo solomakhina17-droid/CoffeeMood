@@ -20,6 +20,7 @@ import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.CancellationException
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
+import android.widget.Toast
 
 class AuthActivity : AppCompatActivity() {
 
@@ -63,7 +64,17 @@ class AuthActivity : AppCompatActivity() {
 
         // Забыли пароль
         binding.tvForgotPassword.setOnClickListener {
-            ForgotPasswordBottomSheet().show(supportFragmentManager, "forgot")
+            val typed = binding.etEmail.text.toString().trim()
+            ForgotPasswordBottomSheet.newInstance(typed).show(supportFragmentManager, "forgot")
+        }
+
+        supportFragmentManager.setFragmentResultListener(
+            ForgotPasswordBottomSheet.RESULT_KEY,
+            this
+        ) { _, result ->
+            binding.etEmail.setText(result.getString("email").orEmpty())
+            binding.etPassword.setText("")
+            Toast.makeText(this, R.string.forgot_done, Toast.LENGTH_LONG).show()
         }
 
         loadMenu()
