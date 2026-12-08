@@ -41,7 +41,7 @@ class OrdersFragment : Fragment() {
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
         adapter = OrdersAdapter(OrderRepository.getAll()) { order ->
-            parentFragmentManager.beginTransaction()
+            parentFragmentManager.beginTransaction().setReorderingAllowed(true)
                 .replace(R.id.fragmentContainer, OrderDetailsFragment.newInstance(order.number))
                 .addToBackStack(null)
                 .commit()

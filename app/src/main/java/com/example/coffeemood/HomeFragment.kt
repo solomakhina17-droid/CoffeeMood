@@ -98,7 +98,7 @@ class HomeFragment : Fragment() {
 
         // Нажатие на блок открывает детали заказа
         b.cardCurrentOrder.setOnClickListener {
-            parentFragmentManager.beginTransaction()
+            parentFragmentManager.beginTransaction().setReorderingAllowed(true)
                 .replace(R.id.fragmentContainer, OrderDetailsFragment.newInstance(order.number))
                 .addToBackStack(null)
                 .commit()
@@ -107,7 +107,7 @@ class HomeFragment : Fragment() {
 
     // Открывает экран списка выбранной категории
     private fun openCategory(categoryId: Int, titleRes: Int) {
-        parentFragmentManager.beginTransaction()
+        parentFragmentManager.beginTransaction().setReorderingAllowed(true)
             .replace(R.id.fragmentContainer, CategoryFragment.newInstance(categoryId, titleRes))
             .addToBackStack(null)
             .commit()

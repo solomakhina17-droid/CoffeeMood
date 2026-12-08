@@ -45,7 +45,7 @@ class ProfileFragment : Fragment() {
 
         // «История заказов»
         binding.rowOrders.setOnClickListener {
-            parentFragmentManager.beginTransaction()
+            parentFragmentManager.beginTransaction().setReorderingAllowed(true)
                 .replace(R.id.fragmentContainer, OrdersFragment())
                 .addToBackStack(null)
                 .commit()

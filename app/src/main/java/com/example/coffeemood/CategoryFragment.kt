@@ -81,7 +81,7 @@ class CategoryFragment : Fragment() {
 
     // Нажатие на карточку открывает полную карточку товара
     private fun openDetails(product: Product) {
-        parentFragmentManager.beginTransaction()
+        parentFragmentManager.beginTransaction().setReorderingAllowed(true)
             .replace(R.id.fragmentContainer, ProductDetailFragment.newInstance(product.id))
             .addToBackStack(null)
             .commit()
