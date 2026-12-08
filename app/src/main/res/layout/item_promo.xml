@@ -49,12 +49,13 @@
         android:clickable="true"
         android:focusable="true"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="40dp"
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_promo_field"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="8dp" >
 
         <LinearLayout
             android:layout_width="0dp"
@@ -68,13 +69,16 @@
                 android:layout_height="wrap_content"
                 android:text="@string/promo_code_label"
                 android:textColor="@color/primary"
-                android:textSize="@dimen/text_small" />
+                android:textSize="9sp"
+                android:includeFontPadding="false" />
 
             <TextView
                 android:id="@+id/tvPromoCode"
                 style="@style/Text.Subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:includeFontPadding="false"
                 tools:text="SWEET30" />
         </LinearLayout>
 
