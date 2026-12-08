@@ -10,7 +10,7 @@ import com.example.coffeemood.data.OrderRepository
 import com.example.coffeemood.databinding.ItemOrderBinding
 
 class OrdersAdapter(
-    private val orders: List<Order>,
+    private var orders: List<Order>,
     private val onOrderClick: (Order) -> Unit
 ) : RecyclerView.Adapter<OrdersAdapter.OrderViewHolder>() {
 
@@ -22,6 +22,11 @@ class OrdersAdapter(
     }
 
     override fun getItemCount(): Int = orders.size
+
+    fun setOrders(newOrders: List<Order>) {
+        orders = newOrders
+        notifyDataSetChanged()
+    }
 
     override fun onBindViewHolder(holder: OrderViewHolder, position: Int) {
         val order = orders[position]

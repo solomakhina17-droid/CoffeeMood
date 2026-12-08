@@ -1,19 +1,24 @@
 package com.example.coffeemood
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.Order
 import com.example.coffeemood.data.OrderRepository
 import com.example.coffeemood.databinding.FragmentOrderDetailsBinding
 import com.example.coffeemood.databinding.ItemCartBinding
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class OrderDetailsFragment : Fragment() {
 
@@ -21,17 +26,7 @@ class OrderDetailsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var order: Order
-
-    // Полоска статуса обновляется раз в 3 секунды
-    private val handler = Handler(Looper.getMainLooper())
-    private val refreshTask = object : Runnable {
-        override fun run() {
-            _binding?.let {
-                OrderUi.bindProgress(it.includeProgress, OrderRepository.statusOf(order))
-            }
-            handler.postDelayed(this, 3000)
-        }
-    }
+    private var refreshJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,7 +52,6 @@ class OrderDetailsFragment : Fragment() {
 
         showItems()
 
-        // «Повторить заказ»
         binding.btnRepeatOrder.setOnClickListener {
             for (item in order.items) {
                 repeat(item.quantity) {
@@ -68,7 +62,6 @@ class OrderDetailsFragment : Fragment() {
         }
     }
 
-    // Состав заказа
     private fun showItems() {
         val container = binding.layoutOrderItems
         container.removeAllViews()
@@ -83,7 +76,7 @@ class OrderDetailsFragment : Fragment() {
 
             row.tvCartItemPrice.text = getString(R.string.price_format, item.unitPrice * item.quantity)
 
-            // Вместо счётчика пишем «1 шт.» (используем маленький текст рядом с ценой)
+            // Вместо счётчика пишем «1 шт.»
             row.layoutStepper.isVisible = false
             row.tvCartItemOldPrice.isVisible = true
             row.tvCartItemOldPrice.text = getString(R.string.order_quantity_format, item.quantity)
@@ -95,17 +88,32 @@ class OrderDetailsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        handler.post(refreshTask)
+        OrderUi.bindProgress(binding.includeProgress, OrderRepository.statusOf(order))
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (isActive) {
+                delay(10_000)
+                try {
+                    OrderRepository.refresh()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e("Orders", "Не удалось обновить заказ", e)
+                }
+                _binding?.let {
+                    OrderUi.bindProgress(it.includeProgress, OrderRepository.statusOf(order))
+                }
+            }
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        handler.removeCallbacks(refreshTask)
+        refreshJob?.cancel()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        handler.removeCallbacks(refreshTask)
+        refreshJob?.cancel()
         _binding = null
     }
 

@@ -2,29 +2,27 @@ package com.example.coffeemood
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.coffeemood.data.OrderRepository
 import com.example.coffeemood.databinding.FragmentHomeBinding
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    // Раз в 3 секунды обновляем блок текущего заказа (статус меняется сам)
-    private val handler = Handler(Looper.getMainLooper())
-    private val refreshTask = object : Runnable {
-        override fun run() {
-            showCurrentOrder()
-            handler.postDelayed(this, 3000)
-        }
-    }
+    private var refreshJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -38,12 +36,12 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Кнопка «i» открывает экран автора (явный Intent)
+        // Кнопка «i» открывает экран автора
         binding.btnAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AuthorActivity::class.java))
         }
 
-        // Плитки категорий. Номера: 1 Кофе, 2 Чай, 3 Матча, 4 Десерты
+        // Плитки категорий
         binding.cardCoffee.setOnClickListener { openCategory(1, R.string.category_coffee) }
         binding.cardTea.setOnClickListener { openCategory(2, R.string.category_tea) }
         binding.cardMatcha.setOnClickListener { openCategory(3, R.string.category_matcha) }
@@ -52,12 +50,27 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        handler.post(refreshTask) // запускаем обновление, пока экран на виду
+        // Сразу показываем то, что уже есть в памяти
+        showCurrentOrder()
+        // Пока экран на виду, раз в 10 секунд берём свежие статусы из базы
+        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (isActive) {
+                try {
+                    OrderRepository.refresh()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e("Orders", "Не удалось обновить заказы", e)
+                }
+                showCurrentOrder()
+                delay(10_000)
+            }
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        handler.removeCallbacks(refreshTask)
+        refreshJob?.cancel()
     }
 
     // Показывает блок текущего заказа, если есть заказ, который ещё не выдан
@@ -70,7 +83,6 @@ class HomeFragment : Fragment() {
         val first = order.items.first()
         b.tvCurrentOrderName.text = first.product.name
 
-        // Один товар: размер и молоко. Несколько: «и ещё N»
         val options = if (order.items.size == 1) {
             OrderUi.optionsText(requireContext(), first)
         } else {
@@ -103,7 +115,7 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        handler.removeCallbacks(refreshTask)
+        refreshJob?.cancel()
         _binding = null
     }
 }

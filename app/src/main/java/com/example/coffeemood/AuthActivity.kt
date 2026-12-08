@@ -15,6 +15,8 @@ import android.util.Log
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.example.coffeemood.data.MenuRepository
+import com.example.coffeemood.data.SupabaseProvider
+import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.CancellationException
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
