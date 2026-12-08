@@ -10,6 +10,8 @@ import androidx.fragment.app.Fragment
 import com.example.coffeemood.data.CartRepository
 import com.example.coffeemood.data.UserRepository
 import com.example.coffeemood.databinding.FragmentProfileBinding
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
 
@@ -56,10 +58,13 @@ class ProfileFragment : Fragment() {
 
         // «Выйти» (у гостя кнопка называется «Войти»)
         binding.btnLogout.setOnClickListener {
-            // Корзину гостя сохраняем, чтобы после входа товары остались
-            if (!UserRepository.isGuest) CartRepository.clear()
-            UserRepository.logout()
-            AuthActivity.open(requireContext())
+            binding.btnLogout.isEnabled = false
+            val context = requireContext()
+            viewLifecycleOwner.lifecycleScope.launch {
+                if (!UserRepository.isGuest) CartRepository.clear()
+                UserRepository.logout()
+                AuthActivity.open(context)
+            }
         }
     }
 
