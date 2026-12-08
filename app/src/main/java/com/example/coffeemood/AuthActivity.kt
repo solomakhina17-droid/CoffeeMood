@@ -77,7 +77,6 @@ class AuthActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.forgot_done, Toast.LENGTH_LONG).show()
         }
 
-        loadMenu()
     }
 
     // Меняет надписи и показывает или скрывает поля под выбранный режим
@@ -187,43 +186,6 @@ class AuthActivity : AppCompatActivity() {
     private fun setBusy(busy: Boolean) {
         binding.progressAuth.isVisible = busy
         setButtonsEnabled(!busy)
-    }
-
-    // Загружает меню
-    private fun loadMenu() {
-        binding.progressAuth.isVisible = true
-        binding.tvAuthError.isVisible = false
-        binding.tvAuthError.setOnClickListener(null)
-        setButtonsEnabled(false)
-
-        lifecycleScope.launch {
-            try {
-                // Ждём, пока библиотека поднимет сохранённую сессию
-                SupabaseProvider.client.auth.awaitInitialization()
-                MenuRepository.load()
-                ImageLoader.preloadMenu(applicationContext)
-
-                // Был ли вход раньше: тогда экран входа пропускаем
-                if (UserRepository.restoreSession()) {
-                    openMain()
-                    return@launch
-                }
-
-                val b = _binding ?: return@launch
-                b.progressAuth.isVisible = false
-                setButtonsEnabled(true)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("Menu", "Не удалось загрузить данные", e)
-                val b = _binding ?: return@launch
-                b.progressAuth.isVisible = false
-                b.tvAuthError.setText(R.string.menu_load_error)
-                b.tvAuthError.isVisible = true
-                // Нажатие на сообщение повторяет загрузку
-                b.tvAuthError.setOnClickListener { loadMenu() }
-            }
-        }
     }
 
     private fun setButtonsEnabled(enabled: Boolean) {
