@@ -201,6 +201,7 @@ class AuthActivity : AppCompatActivity() {
                 // Ждём, пока библиотека поднимет сохранённую сессию
                 SupabaseProvider.client.auth.awaitInitialization()
                 MenuRepository.load()
+                ImageLoader.preloadMenu(applicationContext)
 
                 // Был ли вход раньше: тогда экран входа пропускаем
                 if (UserRepository.restoreSession()) {

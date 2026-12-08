@@ -14,4 +14,5 @@ object ProductRepository {
         products.filter { it.categoryId == categoryId }
 
     fun getById(id: Int): Product? = products.find { it.id == id }
+    fun getAll(): List<Product> = products
 }
