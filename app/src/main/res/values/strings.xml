@@ -197,4 +197,10 @@
 
     <string name="shops_search_hint">Поиск по адресу</string>
     <string name="shops_not_found">Ничего не найдено</string>
+
+    <!-- Подтверждение почты -->
+    <string name="confirm_title">Подтверждение почты</string>
+    <string name="confirm_hint_format">Мы отправили код на %1$s. Введите его, чтобы завершить регистрацию</string>
+    <string name="confirm_button">Подтвердить</string>
+    <string name="auth_email_not_confirmed">Почта не подтверждена. Мы отправили новый код</string>
 </resources>

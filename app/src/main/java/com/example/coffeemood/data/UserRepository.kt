@@ -5,9 +5,14 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.auth.OtpType
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 // Пользователь приложения
 object UserRepository {
+    enum class RegisterResult { LOGGED_IN, NEEDS_CONFIRMATION }
+
+    class EmailTakenException : Exception()
 
     private val auth get() = SupabaseProvider.client.auth
     private val db get() = SupabaseProvider.client
@@ -39,19 +44,31 @@ object UserRepository {
     }
 
     // Регистрация
-    suspend fun register(name: String, email: String, password: String) {
-        auth.signUpWith(Email) {
+    suspend fun register(name: String, email: String, password: String): RegisterResult {
+        val user = auth.signUpWith(Email) {
             this.email = email
             this.password = password
+            data = buildJsonObject { put("full_name", name) }
         }
-        // Подтверждение почты отключено
-        val id = auth.currentUserOrNull()?.id
-            ?: throw IllegalStateException("Сессия не создана после регистрации")
-        // Профиль создан автоматически (триггер в базе), записываем в него имя
-        db.from("profiles").update({ set("full_name", name) }) {
-            filter { eq("id", id) }
+
+        if (user != null && user.identities.isNullOrEmpty()) throw EmailTakenException()
+
+        if (auth.currentSessionOrNull() != null) {
+            loadCurrentUser()
+            return RegisterResult.LOGGED_IN
         }
+        return RegisterResult.NEEDS_CONFIRMATION
+    }
+
+    // Проверка кода из письма
+    suspend fun confirmEmail(email: String, code: String) {
+        auth.verifyEmailOtp(type = OtpType.Email.SIGNUP, email = email, token = code)
         loadCurrentUser()
+    }
+
+    // Отправить код ещё раз
+    suspend fun resendConfirmation(email: String) {
+        auth.resendEmail(OtpType.Email.SIGNUP, email)
     }
 
     fun loginAsGuest() {
