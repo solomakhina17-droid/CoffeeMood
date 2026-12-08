@@ -24,7 +24,7 @@
         android:layout_height="@dimen/nav_height"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="4dp"
         android:background="@drawable/bg_nav_pill"
         android:orientation="horizontal"
         android:paddingStart="8dp"
@@ -33,8 +33,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <!-- isSelected = true включает закрашенную иконку (см. sel_nav_*.xml).
-             Для вкладки «Главная» это делается в коде при старте: binding.navHome.isSelected = true -->
         <LinearLayout
             android:id="@+id/navHome"
             style="@style/NavItem">
