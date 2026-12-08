@@ -48,7 +48,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                tools:text="#1045" />
+                tools:text="#1045"
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tvOrderStatus"
@@ -72,7 +73,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                tools:text="14 ноября, 16:32" />
+                tools:text="14 ноября, 16:32"
+                android:textSize="11sp" />
 
             <ImageView
                 android:layout_width="@dimen/icon_size"
@@ -99,7 +101,8 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                tools:text="Матча фисташка" />
+                tools:text="Матча фисташка"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvOrderTotal"
@@ -107,7 +110,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter_semibold"
-                tools:text="280 ₽" />
+                tools:text="280 ₽"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

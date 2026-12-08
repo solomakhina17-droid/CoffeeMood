@@ -78,6 +78,6 @@ class ProductAdapter(
         b.btnAdd.isVisible = quantity == 0
         b.layoutStepper.isVisible = quantity > 0
         b.tvQuantity.text = quantity.toString()
-        b.tvProductPrice.textSize = if (quantity == 0) 16f else 13f
+        b.tvProductPrice.textSize = if (quantity == 0) 13f else 11f
     }
 }
