@@ -43,9 +43,9 @@
                     style="@style/Text.Subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="20dp"
                     android:layout_marginTop="20dp"
-                    android:text="@string/cart_choose_shop" />
+                    android:text="@string/cart_choose_shop"
+                    android:layout_marginStart="8dp" />
 
                 <LinearLayout
                     style="@style/Card"
@@ -58,7 +58,7 @@
                     <LinearLayout
                         android:id="@+id/layoutShopSelect"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="44dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -98,7 +98,7 @@
                     <TextView
                         style="@style/Text.Hint"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="38dp"
                         android:gravity="center"
                         android:text="@string/cart_pickup_only"
                         android:textSize="@dimen/text_body" />
@@ -211,7 +211,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/inter_semibold"
-                android:text="@string/cart_total" />
+                android:text="@string/cart_total"
+                android:textSize="20sp"/>
 
             <TextView
                 android:id="@+id/tvTotal"
@@ -219,7 +220,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter_semibold"
-                tools:text="280 ₽" />
+                tools:text="280 ₽"
+                android:textSize="20sp"/>
         </LinearLayout>
 
         <TextView
