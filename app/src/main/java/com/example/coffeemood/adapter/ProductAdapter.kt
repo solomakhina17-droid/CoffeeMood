@@ -13,12 +13,22 @@ import com.example.coffeemood.data.Product
 import com.example.coffeemood.databinding.ItemProductBinding
 
 class ProductAdapter(
-    private val products: List<Product>,
+    private var products: List<Product>,
     private val onAddClick: (Product) -> Unit,
     private val onProductClick: (Product) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
 
+    // Номер категории, в которой идёт поиск
+    private var baseCategoryId: Int? = null
+
     class ProductViewHolder(val binding: ItemProductBinding) : RecyclerView.ViewHolder(binding.root)
+
+    // Подставляет новый список (после поиска или сортировки)
+    fun setProducts(newProducts: List<Product>, baseCategoryId: Int?) {
+        products = newProducts
+        this.baseCategoryId = baseCategoryId
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
         val binding = ItemProductBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -34,6 +44,16 @@ class ProductAdapter(
 
         b.tvProductName.text = product.name
 
+        val foreign = baseCategoryId != null && product.categoryId != baseCategoryId
+        val categoryRes = categoryNameRes(product.categoryId)
+        b.tvProductCategory.isVisible = foreign && categoryRes != 0
+        if (foreign && categoryRes != 0) {
+            b.tvProductCategory.text = context.getString(
+                R.string.search_in_category_format,
+                context.getString(categoryRes)
+            )
+        }
+
         // Цена
         val nowPrice = CartRepository.discountedPrice(product, product.basePrice)
         val priceFormat = if (product.hasSizes) R.string.price_from_format else R.string.price_format
@@ -47,11 +67,13 @@ class ProductAdapter(
                 b.tvProductOldPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         }
 
-        // Картинка
+        // Картинка из Storage
         ImageLoader.load(b.ivProduct, product.imageName)
 
+        // Количество берём из корзины
         showQuantity(holder, CartRepository.quantityOf(product.id))
 
+        // Нажатие на любое место карточки открывает карточку товара
         b.root.setOnClickListener {
             Log.d("Click", "Нажали на товар: ${product.id}")
             onProductClick(product)
@@ -63,6 +85,15 @@ class ProductAdapter(
         b.btnMinus.setOnClickListener { changeQuantity(holder, product, -1) }
     }
 
+    // Название категории по её номеру в базе
+    private fun categoryNameRes(categoryId: Int): Int = when (categoryId) {
+        1 -> R.string.category_coffee
+        2 -> R.string.category_tea
+        3 -> R.string.category_matcha
+        4 -> R.string.category_dessert
+        else -> 0
+    }
+
     private fun changeQuantity(holder: ProductViewHolder, product: Product, delta: Int) {
         if (delta > 0) {
             CartRepository.addLast(product)
@@ -71,7 +102,6 @@ class ProductAdapter(
         }
         showQuantity(holder, CartRepository.quantityOf(product.id))
     }
-
 
     private fun showQuantity(holder: ProductViewHolder, quantity: Int) {
         val b = holder.binding

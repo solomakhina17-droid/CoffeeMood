@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Список товаров категории (Кофе / Чай / Матча / Десерты). Заголовок меняется в коде. -->
+<!-- Список товаров категории -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -24,14 +24,36 @@
             android:src="@drawable/ic_back"
             android:translationY="5dp" />
 
-        <TextView
-            android:id="@+id/tvCategoryTitle"
-            style="@style/Text.Title"
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            tools:text="Матча" />
+            android:layout_weight="1">
+
+            <TextView
+                android:id="@+id/tvCategoryTitle"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:gravity="center"
+                tools:text="Матча" />
+
+            <!-- Поле поиска вместо заголовка (скрыто, пока не нажата лупа) -->
+            <EditText
+                android:id="@+id/etSearch"
+                style="@style/Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <ImageButton
             android:id="@+id/btnSearch"
@@ -41,6 +63,32 @@
             android:contentDescription="@string/cd_search"
             android:src="@drawable/ic_search"
             android:translationY="5dp" />
+    </LinearLayout>
+
+    <!-- Сортировка -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical|end"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingEnd="@dimen/screen_padding">
+
+        <TextView
+            android:id="@+id/tvSort"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="8dp"
+            tools:text="Сортировка: по умолчанию" />
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_down" />
     </LinearLayout>
 
     <FrameLayout
@@ -53,10 +101,23 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:padding="14dp"
-            tools:itemCount="4"
+            android:overScrollMode="ifContentScrolls"
+            android:paddingStart="14dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="24dp"
+            android:scrollbars="vertical"
+            tools:itemCount="6"
             tools:listitem="@layout/item_product" />
+
+        <TextView
+            android:id="@+id/tvNoResults"
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/search_no_results"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/progressBar"
@@ -66,7 +127,6 @@
             android:indeterminateTint="@color/primary"
             android:visibility="gone" />
 
-        <!-- Ошибка загрузки / нет интернета -->
         <LinearLayout
             android:id="@+id/layoutError"
             android:layout_width="wrap_content"

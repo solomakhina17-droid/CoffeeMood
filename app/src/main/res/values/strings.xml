@@ -203,4 +203,15 @@
     <string name="confirm_hint_format">Мы отправили код на %1$s. Введите его, чтобы завершить регистрацию</string>
     <string name="confirm_button">Подтвердить</string>
     <string name="auth_email_not_confirmed">Почта не подтверждена. Мы отправили новый код</string>
+
+    <!-- Поиск и сортировка -->
+    <string name="search_hint">Поиск по меню</string>
+    <string name="search_no_results">Ничего не найдено</string>
+    <string name="search_in_category_format">Категория: %1$s</string>
+    <string name="sort_title">Сортировка</string>
+    <string name="sort_label_format">Сортировка: %1$s</string>
+    <string name="sort_default">по умолчанию</string>
+    <string name="sort_price_asc">сначала дешёвые</string>
+    <string name="sort_price_desc">сначала дорогие</string>
+    <string name="sort_name">по названию</string>
 </resources>
