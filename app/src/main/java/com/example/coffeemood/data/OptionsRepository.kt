@@ -14,4 +14,8 @@ object OptionsRepository {
     fun getSizes(product: Product): List<Size> = sizesByProduct[product.id] ?: emptyList()
 
     fun getMilks(product: Product): List<Milk> = milksByProduct[product.id] ?: emptyList()
+
+    fun findSize(id: Int): Size? = sizesByProduct.values.flatten().find { it.id == id }
+
+    fun findMilk(id: Int): Milk? = milksByProduct.values.flatten().find { it.id == id }
 }

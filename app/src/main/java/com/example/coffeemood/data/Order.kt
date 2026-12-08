@@ -11,7 +11,6 @@ enum class OrderStatus(@StringRes val nameRes: Int) {
     ISSUED(R.string.status_issued)
 }
 
-// Одна позиция заказа
 data class OrderItem(
     val product: Product,
     val size: Size?,
@@ -26,7 +25,8 @@ data class Order(
     val shopAddress: String,
     val items: List<OrderItem>,
     val total: Int,
-    val userId: String
+    val userId: String,
+    var status: OrderStatus
 ) {
     val totalCount: Int get() = items.sumOf { it.quantity }
 }
