@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.example.coffeemood.databinding.ActivityMainBinding
 import androidx.fragment.app.FragmentManager
+import com.example.coffeemood.data.MenuRepository
 
 class MainActivity : AppCompatActivity() {
 
@@ -16,6 +17,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Если меню не загружено (например, система перезапустила приложение), идём на вход
+        if (!MenuRepository.isLoaded) {
+            AuthActivity.open(this)
+            finish()
+            return
+        }
         _binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Пока открыта клавиатура, нижняя панель скрыта

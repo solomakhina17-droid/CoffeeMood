@@ -9,27 +9,6 @@ object OrderRepository {
     private val orders = mutableListOf<Order>() // новые заказы сверху
     private var nextNumber = 1045
 
-    init {
-        // Старый выданный заказ тестового пользователя для примера в истории
-        val product = ProductRepository.getById(11)!!
-        val item = OrderItem(
-            product,
-            OptionsRepository.getSizes(product).first(),
-            OptionsRepository.getMilks(product).first(),
-            1,
-            product.basePrice
-        )
-        orders.add(
-            Order(
-                1044,
-                System.currentTimeMillis() - 2 * 24 * 60 * 60 * 1000L,
-                ShopRepository.shops[0],
-                listOf(item),
-                product.basePrice,
-                1
-            )
-        )
-    }
 
     // Заказы только текущего пользователя
     fun getAll(): List<Order> = orders.filter { it.userId == UserRepository.currentUserId }

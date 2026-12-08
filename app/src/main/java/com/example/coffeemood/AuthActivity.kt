@@ -17,7 +17,8 @@ import com.example.coffeemood.data.CategoryDto
 import com.example.coffeemood.data.SupabaseProvider
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.launch
-
+import com.example.coffeemood.data.MenuRepository
+import kotlinx.coroutines.CancellationException
 class AuthActivity : AppCompatActivity() {
 
     private var _binding: ActivityAuthBinding? = null
@@ -63,17 +64,7 @@ class AuthActivity : AppCompatActivity() {
             ForgotPasswordBottomSheet().show(supportFragmentManager, "forgot")
         }
 
-        // ВРЕМЕННО: проверка связи с базой
-        lifecycleScope.launch {
-            try {
-                val categories = SupabaseProvider.client.from("categories")
-                    .select()
-                    .decodeList<CategoryDto>()
-                Log.d("Supabase", "Категорий в базе: ${categories.size}")
-            } catch (e: Exception) {
-                Log.e("Supabase", "Ошибка подключения", e)
-            }
-        }
+        loadMenu()
     }
 
     // Меняет надписи и показывает или скрывает поля под выбранный режим
@@ -114,6 +105,7 @@ class AuthActivity : AppCompatActivity() {
 
     // Проверяет поля и выполняет вход или регистрацию
     private fun submit() {
+        if (!MenuRepository.isLoaded) return
         val name = binding.etFullName.text.toString().trim()
         val email = binding.etEmail.text.toString().trim()
         val password = binding.etPassword.text.toString()
@@ -152,6 +144,39 @@ class AuthActivity : AppCompatActivity() {
                 binding.tvAuthError.isVisible = true
             }
         }
+    }
+
+    // Загружает меню
+    private fun loadMenu() {
+        binding.progressAuth.isVisible = true
+        binding.tvAuthError.isVisible = false
+        binding.tvAuthError.setOnClickListener(null)
+        setButtonsEnabled(false)
+
+        lifecycleScope.launch {
+            try {
+                MenuRepository.load()
+                val b = _binding ?: return@launch
+                b.progressAuth.isVisible = false
+                setButtonsEnabled(true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("Menu", "Не удалось загрузить меню", e)
+                val b = _binding ?: return@launch
+                b.progressAuth.isVisible = false
+                b.tvAuthError.setText(R.string.menu_load_error)
+                b.tvAuthError.isVisible = true
+                // Нажатие на сообщение повторяет загрузку
+                b.tvAuthError.setOnClickListener { loadMenu() }
+            }
+        }
+    }
+
+    private fun setButtonsEnabled(enabled: Boolean) {
+        binding.btnAuthSubmit.isEnabled = enabled
+        binding.btnAuthSubmit.alpha = if (enabled) 1f else 0.5f
+        binding.tvGuest.isEnabled = enabled
     }
 
     // Открывает главный экран и закрывает экран входа

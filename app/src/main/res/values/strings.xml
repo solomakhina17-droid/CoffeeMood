@@ -179,4 +179,6 @@
     <string name="forgot_hint">Введите почту, мы отправим ссылку для сброса пароля</string>
     <string name="forgot_send">Отправить</string>
     <string name="forgot_stub">Пока заглушка: письмо будет отправляться после подключения Supabase</string>
+
+    <string name="menu_load_error">Не удалось загрузить меню. Проверьте интернет и нажмите, чтобы повторить</string>
 </resources>
