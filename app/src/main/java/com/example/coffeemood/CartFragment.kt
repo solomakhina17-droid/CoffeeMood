@@ -61,6 +61,7 @@ class CartFragment : Fragment() {
             _binding?.layoutSummary?.isVisible = CartRepository.getItems().isNotEmpty() && !isOpen
         }
         keyboardWatcher?.start()
+        CartRepository.appliedPromo?.let { binding.etPromo.setText(it.code) }
 
         refresh()
     }
