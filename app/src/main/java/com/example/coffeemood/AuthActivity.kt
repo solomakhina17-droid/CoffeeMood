@@ -15,12 +15,12 @@ import android.util.Log
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.example.coffeemood.data.MenuRepository
-import com.example.coffeemood.data.SupabaseProvider
-import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.CancellationException
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
 import android.widget.Toast
+import com.example.coffeemood.data.UserRepository.EmailTakenException
+import com.example.coffeemood.data.UserRepository.RegisterResult
 
 class AuthActivity : AppCompatActivity() {
 
@@ -67,6 +67,12 @@ class AuthActivity : AppCompatActivity() {
             val typed = binding.etEmail.text.toString().trim()
             ForgotPasswordBottomSheet.newInstance(typed).show(supportFragmentManager, "forgot")
         }
+
+        // После подтверждения почты кодом открываем главный экран
+        supportFragmentManager.setFragmentResultListener(
+            ConfirmEmailBottomSheet.RESULT_KEY,
+            this
+        ) { _, _ -> openMain() }
 
         supportFragmentManager.setFragmentResultListener(
             ForgotPasswordBottomSheet.RESULT_KEY,
@@ -117,8 +123,6 @@ class AuthActivity : AppCompatActivity() {
 
     // Проверяет поля и выполняет вход или регистрацию через Supabase
     private fun submit() {
-        if (!MenuRepository.isLoaded) return
-
         val name = binding.etFullName.text.toString().trim()
         val email = binding.etEmail.text.toString().trim()
         val password = binding.etPassword.text.toString()
@@ -147,25 +151,39 @@ class AuthActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 if (isRegisterMode) {
-                    UserRepository.register(name, email, password)
+                    when (UserRepository.register(name, email, password)) {
+                        RegisterResult.LOGGED_IN -> openMain()
+                        RegisterResult.NEEDS_CONFIRMATION -> showConfirmSheet(email)
+                    }
                 } else {
                     UserRepository.login(email, password)
+                    openMain()
                 }
-                openMain()
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: EmailTakenException) {
+                _binding?.etEmail?.error = getString(R.string.error_email_taken)
             } catch (e: HttpRequestException) {
                 showAuthError(R.string.common_no_internet)
             } catch (e: RestException) {
-                // Сервер ответил отказом
-                if (isRegisterMode) {
-                    if (e.message?.contains("already", ignoreCase = true) == true) {
-                        _binding?.etEmail?.error = getString(R.string.error_email_taken)
-                    } else {
-                        showAuthError(R.string.error_generic)
+                val text = e.message.orEmpty()
+                when {
+                    !isRegisterMode && text.contains("confirm", ignoreCase = true) -> {
+                        try {
+                            UserRepository.resendConfirmation(email)
+                        } catch (ignored: Exception) {
+                        }
+                        Toast.makeText(
+                            this@AuthActivity,
+                            R.string.auth_email_not_confirmed,
+                            Toast.LENGTH_LONG
+                        ).show()
+                        showConfirmSheet(email)
                     }
-                } else {
-                    showAuthError(R.string.auth_error_credentials)
+                    isRegisterMode && text.contains("already", ignoreCase = true) ->
+                        _binding?.etEmail?.error = getString(R.string.error_email_taken)
+                    isRegisterMode -> showAuthError(R.string.error_generic)
+                    else -> showAuthError(R.string.auth_error_credentials)
                 }
             } catch (e: Exception) {
                 Log.e("Auth", "Ошибка входа", e)
@@ -174,6 +192,10 @@ class AuthActivity : AppCompatActivity() {
                 if (_binding != null) setBusy(false)
             }
         }
+    }
+
+    private fun showConfirmSheet(email: String) {
+        ConfirmEmailBottomSheet.newInstance(email).show(supportFragmentManager, "confirm_email")
     }
 
     private fun showAuthError(messageRes: Int) {
