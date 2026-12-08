@@ -132,5 +132,6 @@ object UserRepository {
         currentName = ""
         currentEmail = ""
         isGuest = false
+        OrderRepository.clearLocal()
     }
 }

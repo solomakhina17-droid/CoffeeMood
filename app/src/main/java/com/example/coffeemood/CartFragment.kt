@@ -18,6 +18,11 @@ import com.example.coffeemood.databinding.ItemCartBinding
 import android.graphics.Paint
 import com.example.coffeemood.data.OrderRepository
 import com.example.coffeemood.data.UserRepository
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import io.github.jan.supabase.exceptions.HttpRequestException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class CartFragment : Fragment() {
 
@@ -158,18 +163,35 @@ class CartFragment : Fragment() {
     private fun placeOrder() {
         if (CartRepository.getItems().isEmpty()) return
 
-        // Гость не может оформить заказ, предлагаем войти
+        // Гость не может оформить заказ
         if (!UserRepository.isLoggedIn) {
             LoginRequiredBottomSheet().show(parentFragmentManager, "login_required")
             return
         }
 
-        // Сначала сохраняем заказ в историю, потом очищаем корзину
-        OrderRepository.create()
-        CartRepository.clear()
-        binding.etPromo.text?.clear()
-        refresh()
-        Toast.makeText(requireContext(), R.string.cart_order_done, Toast.LENGTH_SHORT).show()
+        binding.btnOrder.isEnabled = false
+        val appContext = requireContext().applicationContext
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // Заказ сохраняется в базе
+                if (OrderRepository.create()) {
+                    CartRepository.clear()
+                    _binding?.etPromo?.text?.clear()
+                    if (_binding != null) refresh()
+                    Toast.makeText(appContext, R.string.cart_order_done, Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: HttpRequestException) {
+                Toast.makeText(appContext, R.string.common_no_internet, Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.e("Orders", "Не удалось оформить заказ", e)
+                Toast.makeText(appContext, R.string.error_generic, Toast.LENGTH_SHORT).show()
+            } finally {
+                _binding?.btnOrder?.isEnabled = true
+            }
+        }
     }
 
     // Закрывает клавиатуру после нажатия «Применить»
