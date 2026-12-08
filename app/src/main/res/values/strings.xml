@@ -181,4 +181,5 @@
     <string name="forgot_stub">Пока заглушка: письмо будет отправляться после подключения Supabase</string>
 
     <string name="menu_load_error">Не удалось загрузить меню. Проверьте интернет и нажмите, чтобы повторить</string>
+    <string name="error_generic">Что-то пошло не так. Попробуйте ещё раз</string>
 </resources>

@@ -26,7 +26,7 @@ data class Order(
     val shopAddress: String,
     val items: List<OrderItem>,
     val total: Int,
-    val userId: Int
+    val userId: String
 ) {
     val totalCount: Int get() = items.sumOf { it.quantity }
 }

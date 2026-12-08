@@ -13,12 +13,12 @@ import com.example.coffeemood.data.UserRepository
 import com.example.coffeemood.databinding.ActivityAuthBinding
 import android.util.Log
 import androidx.lifecycle.lifecycleScope
-import com.example.coffeemood.data.CategoryDto
-import com.example.coffeemood.data.SupabaseProvider
-import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.launch
 import com.example.coffeemood.data.MenuRepository
 import kotlinx.coroutines.CancellationException
+import io.github.jan.supabase.exceptions.HttpRequestException
+import io.github.jan.supabase.exceptions.RestException
+
 class AuthActivity : AppCompatActivity() {
 
     private var _binding: ActivityAuthBinding? = null
@@ -103,9 +103,10 @@ class AuthActivity : AppCompatActivity() {
         )
     }
 
-    // Проверяет поля и выполняет вход или регистрацию
+    // Проверяет поля и выполняет вход или регистрацию через Supabase
     private fun submit() {
         if (!MenuRepository.isLoaded) return
+
         val name = binding.etFullName.text.toString().trim()
         val email = binding.etEmail.text.toString().trim()
         val password = binding.etPassword.text.toString()
@@ -130,20 +131,49 @@ class AuthActivity : AppCompatActivity() {
         }
         if (!isValid) return
 
-        if (isRegisterMode) {
-            if (UserRepository.register(name, email, password)) {
+        setBusy(true)
+        lifecycleScope.launch {
+            try {
+                if (isRegisterMode) {
+                    UserRepository.register(name, email, password)
+                } else {
+                    UserRepository.login(email, password)
+                }
                 openMain()
-            } else {
-                binding.etEmail.error = getString(R.string.error_email_taken)
-            }
-        } else {
-            if (UserRepository.login(email, password)) {
-                openMain()
-            } else {
-                binding.tvAuthError.setText(R.string.auth_error_credentials)
-                binding.tvAuthError.isVisible = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: HttpRequestException) {
+                showAuthError(R.string.common_no_internet)
+            } catch (e: RestException) {
+                // Сервер ответил отказом
+                if (isRegisterMode) {
+                    if (e.message?.contains("already", ignoreCase = true) == true) {
+                        _binding?.etEmail?.error = getString(R.string.error_email_taken)
+                    } else {
+                        showAuthError(R.string.error_generic)
+                    }
+                } else {
+                    showAuthError(R.string.auth_error_credentials)
+                }
+            } catch (e: Exception) {
+                Log.e("Auth", "Ошибка входа", e)
+                showAuthError(R.string.error_generic)
+            } finally {
+                if (_binding != null) setBusy(false)
             }
         }
+    }
+
+    private fun showAuthError(messageRes: Int) {
+        val b = _binding ?: return
+        b.tvAuthError.setText(messageRes)
+        b.tvAuthError.isVisible = true
+    }
+
+    // Пока идёт запрос, кнопки отключены и крутится индикатор
+    private fun setBusy(busy: Boolean) {
+        binding.progressAuth.isVisible = busy
+        setButtonsEnabled(!busy)
     }
 
     // Загружает меню
@@ -155,14 +185,23 @@ class AuthActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
+                // Ждём, пока библиотека поднимет сохранённую сессию
+                SupabaseProvider.client.auth.awaitInitialization()
                 MenuRepository.load()
+
+                // Был ли вход раньше: тогда экран входа пропускаем
+                if (UserRepository.restoreSession()) {
+                    openMain()
+                    return@launch
+                }
+
                 val b = _binding ?: return@launch
                 b.progressAuth.isVisible = false
                 setButtonsEnabled(true)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("Menu", "Не удалось загрузить меню", e)
+                Log.e("Menu", "Не удалось загрузить данные", e)
                 val b = _binding ?: return@launch
                 b.progressAuth.isVisible = false
                 b.tvAuthError.setText(R.string.menu_load_error)

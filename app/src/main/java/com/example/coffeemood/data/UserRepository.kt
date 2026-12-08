@@ -1,81 +1,136 @@
 package com.example.coffeemood.data
 
-// Пользователи приложения
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.supabase.postgrest.from
+
+// Пользователь приложения
 object UserRepository {
 
-    private class Account(
-        val id: Int,
-        var name: String,
-        var email: String,
-        var password: String
-    )
+    private val auth get() = SupabaseProvider.client.auth
+    private val db get() = SupabaseProvider.client
 
-    // Тестовый пользователь: user@example.com / 123456
-    private val accounts = mutableListOf(
-        Account(1, "Евгения", "user@example.com", "123456")
-    )
-    private var nextId = 2
-
-    // Кто сейчас вошёл (null, если никто или гость)
-    private var current: Account? = null
+    private var currentId: String? = null
+    private var currentName: String = ""
+    private var currentEmail: String = ""
 
     // Вошёл как гость
     var isGuest: Boolean = false
         private set
 
-    val isLoggedIn: Boolean get() = current != null
+    val isLoggedIn: Boolean get() = currentId != null
 
-    val currentUserId: Int? get() = current?.id
+    // Номер пользователя в Supabase (uuid)
+    val currentUserId: String? get() = currentId
 
-    val name: String get() = current?.name ?: ""
+    val name: String get() = currentName
 
-    val email: String get() = current?.email ?: ""
+    val email: String get() = currentEmail
 
     // Вход
-    fun login(email: String, password: String): Boolean {
-        val account = accounts.find {
-            it.email.equals(email, ignoreCase = true) && it.password == password
-        } ?: return false
-        current = account
-        isGuest = false
-        return true
+    suspend fun login(email: String, password: String) {
+        auth.signInWith(Email) {
+            this.email = email
+            this.password = password
+        }
+        loadCurrentUser()
     }
 
     // Регистрация
-    fun register(name: String, email: String, password: String): Boolean {
-        if (accounts.any { it.email.equals(email, ignoreCase = true) }) return false
-        val account = Account(nextId++, name, email, password)
-        accounts.add(account)
-        current = account
-        isGuest = false
-        return true
+    suspend fun register(name: String, email: String, password: String) {
+        auth.signUpWith(Email) {
+            this.email = email
+            this.password = password
+        }
+        // Подтверждение почты отключено
+        val id = auth.currentUserOrNull()?.id
+            ?: throw IllegalStateException("Сессия не создана после регистрации")
+        // Профиль создан автоматически (триггер в базе), записываем в него имя
+        db.from("profiles").update({ set("full_name", name) }) {
+            filter { eq("id", id) }
+        }
+        loadCurrentUser()
     }
 
     fun loginAsGuest() {
-        current = null
+        clearLocal()
         isGuest = true
     }
 
-    fun logout() {
-        current = null
-        isGuest = false
+    // Выход
+    suspend fun logout() {
+        if (isLoggedIn) {
+            try {
+                auth.signOut()
+            } catch (e: Exception) {
+            }
+        }
+        clearLocal()
     }
 
-    // Занята ли почта другим пользователем
-    fun isEmailTakenByOther(email: String): Boolean =
-        accounts.any { it.id != current?.id && it.email.equals(email, ignoreCase = true) }
-
-    fun update(newName: String, newEmail: String) {
-        current?.let {
-            it.name = newName
-            it.email = newEmail
+    // Восстанавливает вход, сохранённый с прошлого запуска.
+    suspend fun restoreSession(): Boolean {
+        if (auth.currentSessionOrNull() == null) return false
+        return try {
+            loadCurrentUser()
+            isLoggedIn
+        } catch (e: RestException) {
+            // Сессия недействительна (например, пользователя удалили): сбрасываем
+            try {
+                auth.signOut()
+            } catch (ignored: Exception) {
+            }
+            clearLocal()
+            false
         }
     }
 
-    // Совпадает ли введённый пароль с текущим
-    fun checkPassword(input: String): Boolean = current?.password == input
+    // Меняет имя в профиле
+    suspend fun updateName(newName: String) {
+        val id = currentId ?: return
+        db.from("profiles").update({ set("full_name", newName) }) {
+            filter { eq("id", id) }
+        }
+        currentName = newName
+    }
 
-    fun changePassword(newPassword: String) {
-        current?.password = newPassword
+    // Проверка старого пароля
+    suspend fun verifyPassword(input: String): Boolean {
+        return try {
+            auth.signInWith(Email) {
+                this.email = currentEmail
+                this.password = input
+            }
+            true
+        } catch (e: RestException) {
+            false
+        }
+    }
+
+    suspend fun changePassword(newPassword: String) {
+        auth.updateUser { password = newPassword }
+    }
+
+    // Загружает данные вошедшего пользователя
+    private suspend fun loadCurrentUser() {
+        val user = auth.currentUserOrNull() ?: return
+        val profile = db.from("profiles").select {
+            filter { eq("id", user.id) }
+        }.decodeSingleOrNull<ProfileDto>()
+
+        currentId = user.id
+        currentEmail = user.email ?: ""
+        // Если имя не задано, показываем часть почты до @
+        currentName = profile?.fullName?.takeIf { it.isNotBlank() }
+            ?: currentEmail.substringBefore("@")
+        isGuest = false
+    }
+
+    private fun clearLocal() {
+        currentId = null
+        currentName = ""
+        currentEmail = ""
+        isGuest = false
     }
 }
