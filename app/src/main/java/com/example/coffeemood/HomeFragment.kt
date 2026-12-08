@@ -6,9 +6,14 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
+import androidx.recyclerview.widget.RecyclerView
+import com.example.coffeemood.adapter.CurrentOrdersAdapter
 import com.example.coffeemood.data.OrderRepository
 import com.example.coffeemood.databinding.FragmentHomeBinding
 import kotlinx.coroutines.CancellationException
@@ -23,6 +28,11 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var refreshJob: Job? = null
+    private lateinit var ordersAdapter: CurrentOrdersAdapter
+    private var snapHelper = PagerSnapHelper()
+
+    private var dotsCount = 0
+    private var currentPage = 0
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,7 +46,6 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Кнопка «i» открывает экран автора
         binding.btnAbout.setOnClickListener {
             startActivity(Intent(requireContext(), AuthorActivity::class.java))
         }
@@ -46,13 +55,39 @@ class HomeFragment : Fragment() {
         binding.cardTea.setOnClickListener { openCategory(2, R.string.category_tea) }
         binding.cardMatcha.setOnClickListener { openCategory(3, R.string.category_matcha) }
         binding.cardDessert.setOnClickListener { openCategory(4, R.string.category_dessert) }
+
+        // Карусель текущих заказов
+        dotsCount = 0
+        currentPage = 0
+        ordersAdapter = CurrentOrdersAdapter(emptyList()) { order ->
+            parentFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, OrderDetailsFragment.newInstance(order.number))
+                .addToBackStack(null)
+                .commit()
+        }
+        val layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        binding.rvCurrentOrders.layoutManager = layoutManager
+        binding.rvCurrentOrders.adapter = ordersAdapter
+        snapHelper = PagerSnapHelper()
+        snapHelper.attachToRecyclerView(binding.rvCurrentOrders)
+
+        // Когда листание остановилось, определяем страницу и обновляем точки
+        binding.rvCurrentOrders.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val snapView = snapHelper.findSnapView(layoutManager) ?: return
+                    currentPage = recyclerView.getChildAdapterPosition(snapView)
+                    updateDots()
+                }
+            }
+        })
     }
 
     override fun onResume() {
         super.onResume()
         // Сразу показываем то, что уже есть в памяти
-        showCurrentOrder()
-        // Пока экран на виду, раз в 10 секунд берём свежие статусы из базы
+        showCurrentOrders()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             while (isActive) {
                 try {
@@ -62,7 +97,7 @@ class HomeFragment : Fragment() {
                 } catch (e: Exception) {
                     Log.e("Orders", "Не удалось обновить заказы", e)
                 }
-                showCurrentOrder()
+                showCurrentOrders()
                 delay(10_000)
             }
         }
@@ -73,41 +108,58 @@ class HomeFragment : Fragment() {
         refreshJob?.cancel()
     }
 
-    // Показывает блок текущего заказа, если есть заказ, который ещё не выдан
-    private fun showCurrentOrder() {
+    // Показывает карусель, если есть заказы, которые ещё не выданы
+    private fun showCurrentOrders() {
         val b = _binding ?: return
-        val order = OrderRepository.currentOrder()
-        b.cardCurrentOrder.isVisible = order != null
-        if (order == null) return
+        val orders = OrderRepository.currentOrders()
+        b.layoutCurrentOrders.isVisible = orders.isNotEmpty()
+        if (orders.isEmpty()) return
 
-        val first = order.items.first()
-        b.tvCurrentOrderName.text = first.product.name
+        ordersAdapter.setOrders(orders)
+        if (currentPage >= orders.size) currentPage = orders.size - 1
+        if (orders.size != dotsCount) buildDots(orders.size)
+        updateDots()
+    }
 
-        val options = if (order.items.size == 1) {
-            OrderUi.optionsText(requireContext(), first)
-        } else {
-            getString(R.string.order_more_format, order.items.size - 1)
+    // Создаёт точки по числу заказов (при одном заказе точек нет)
+    private fun buildDots(count: Int) {
+        val container = binding.layoutDots
+        container.removeAllViews()
+        dotsCount = count
+        container.isVisible = count > 1
+        if (count <= 1) return
+
+        val margin = (3 * resources.displayMetrics.density).toInt()
+        repeat(count) {
+            val dot = View(requireContext())
+            dot.setBackgroundResource(R.drawable.bg_page_dot)
+            val params = LinearLayout.LayoutParams(0, 0)
+            params.setMargins(margin, 0, margin, 0)
+            dot.layoutParams = params
+            container.addView(dot)
         }
-        b.tvCurrentOrderOptions.text = options
-        b.tvCurrentOrderOptions.isVisible = options.isNotEmpty()
+    }
 
-        b.tvCurrentOrderPrice.text = getString(R.string.price_format, order.total)
-        b.tvCurrentOrderQty.text = getString(R.string.order_quantity_format, order.totalCount)
-        OrderUi.setProductImage(b.ivCurrentOrder, first.product)
-        OrderUi.bindProgress(b.includeProgress, OrderRepository.statusOf(order))
-
-        // Нажатие на блок открывает детали заказа
-        b.cardCurrentOrder.setOnClickListener {
-            parentFragmentManager.beginTransaction().setReorderingAllowed(true)
-                .replace(R.id.fragmentContainer, OrderDetailsFragment.newInstance(order.number))
-                .addToBackStack(null)
-                .commit()
+    // Точка текущего заказа крупнее и ярче остальных
+    private fun updateDots() {
+        val container = _binding?.layoutDots ?: return
+        val density = resources.displayMetrics.density
+        for (i in 0 until container.childCount) {
+            val dot = container.getChildAt(i)
+            val selected = i == currentPage
+            val size = ((if (selected) 9 else 6) * density).toInt()
+            dot.isSelected = selected
+            val params = dot.layoutParams as LinearLayout.LayoutParams
+            params.width = size
+            params.height = size
+            dot.layoutParams = params
         }
     }
 
     // Открывает экран списка выбранной категории
     private fun openCategory(categoryId: Int, titleRes: Int) {
-        parentFragmentManager.beginTransaction().setReorderingAllowed(true)
+        parentFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
             .replace(R.id.fragmentContainer, CategoryFragment.newInstance(categoryId, titleRes))
             .addToBackStack(null)
             .commit()

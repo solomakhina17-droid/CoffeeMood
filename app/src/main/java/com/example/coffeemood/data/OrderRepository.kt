@@ -20,6 +20,8 @@ object OrderRepository {
     // Последний заказ
     fun currentOrder(): Order? = orders.firstOrNull { it.status != OrderStatus.ISSUED }
 
+    fun currentOrders(): List<Order> = orders.filter { it.status != OrderStatus.ISSUED }
+
     // Стирает заказы из памяти (при выходе из аккаунта)
     fun clearLocal() = orders.clear()
 
